@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EarHero — เว็บไซต์การศึกษาดนตรีและฝึกโสตทักษะ</title>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, h5, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    /* Animated Equalizer Bars */
+    @keyframes eqBounce {
+      0%, 100% { height: 20%; }
+      50% { height: 100%; }
+    }
+    .eq-bar {
+      width: 4px;
+      border-radius: 9999px;
+      background: currentColor;
+      height: 20%;
+      transition: height 0.15s ease;
+    }
+    .eq-playing .eq-bar:nth-child(1) { animation: eqBounce 0.45s ease-in-out infinite 0.0s; }
+    .eq-playing .eq-bar:nth-child(2) { animation: eqBounce 0.45s ease-in-out infinite 0.12s; }
+    .eq-playing .eq-bar:nth-child(3) { animation: eqBounce 0.45s ease-in-out infinite 0.24s; }
+    .eq-playing .eq-bar:nth-child(4) { animation: eqBounce 0.45s ease-in-out infinite 0.08s; }
+    .eq-playing .eq-bar:nth-child(5) { animation: eqBounce 0.45s ease-in-out infinite 0.18s; }
+
+    /* Piano Keys */
+    .piano-container {
+      position: relative;
+      display: flex;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .piano-white {
+      flex: 1;
+      height: 170px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 0 0 10px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.1s, transform 0.08s;
+      z-index: 1;
+    }
+    .piano-white:active, .piano-white.active {
+      background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%);
+      transform: translateY(2px);
+    }
+    .piano-white.in-scale {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border-color: #f59e0b;
+    }
+    .piano-white.playing {
+      background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%) !important;
+      color: white !important;
+      transform: translateY(3px);
+    }
+    .piano-black {
+      position: absolute;
+      width: 7.2%;
+      height: 105px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 0 0 8px 8px;
+      z-index: 2;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      color: #cbd5e1;
+      font-size: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      transition: background 0.1s, transform 0.08s;
+    }
+    .piano-black:active, .piano-black.active {
+      background: #4338ca;
+      transform: translateY(2px);
+    }
+    .piano-black.in-scale {
+      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+      color: #fff;
+    }
+    .piano-black.playing {
+      background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%) !important;
+      color: white !important;
+      transform: translateY(3px);
+    }
+
+    /* Smooth Card & Modal Transitions */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .beat-dot {
+      transition: transform 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
+    }
+    .beat-dot.active-accent {
+      transform: scale(1.25);
+      background-color: #f59e0b;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.7);
+    }
+    .beat-dot.active-normal {
+      transform: scale(1.18);
+      background-color: #6366f1;
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION & STATUS BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white shadow-lg border-b border-indigo-700/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('map')">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md shadow-amber-500/30">
+            <svg class="w-7 h-7 text-indigo-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+              <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+              <path d="M14 12V7l3-1"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none flex items-center gap-1.5">
+              Ear<span class="text-amber-400">Hero</span>
+            </h1>
+            <p class="text-[11px] text-indigo-200 font-medium">แพลตฟอร์มฝึกโสตทักษะและดนตรี</p>
+          </div>
+        </div>
+
+        <!-- Player Status & Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <!-- Level & XP Pill -->
+          <div class="flex items-center gap-2 bg-indigo-950/70 border border-indigo-700/60 px-3 py-1.5 rounded-full text-xs sm:text-sm">
+            <span class="font-heading font-bold text-amber-400" id="header-level">Lv. 1</span>
+            <span class="text-indigo-400">|</span>
+            <span class="font-semibold text-indigo-100" id="header-xp">0 XP</span>
+            <span class="hidden sm:inline text-indigo-400">|</span>
+            <span class="hidden sm:inline text-emerald-300 font-medium" id="header-badges">🏅 0/6</span>
+          </div>
+
+          <!-- Mute Toggle -->
+          <button id="btn-mute" onclick="toggleMute()" title="เปิด/ปิดเสียง" class="p-2 rounded-xl bg-indigo-800/80 hover:bg-indigo-700 transition border border-indigo-600/50">
+            <svg id="icon-sound-on" class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="w-5 h-5 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <!-- Instructor / Demo Unlock All Toggle -->
+          <button id="btn-demo-unlock" onclick="toggleDemoUnlock()" class="text-xs px-3 py-2 rounded-xl bg-indigo-800/70 hover:bg-indigo-700 border border-indigo-600/50 transition flex items-center gap-1.5 font-heading">
+            <span id="demo-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span class="hidden md:inline">โหมดผู้สอน:</span> ปลดล็อกทุกด่าน
+          </button>
+
+          <!-- Reset Progress Button -->
+          <button onclick="openResetModal()" title="รีเซ็ตความคืบหน้า" class="p-2 rounded-xl bg-indigo-800/70 hover:bg-rose-600/80 border border-indigo-600/50 transition text-indigo-200 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1 sm:gap-2 overflow-x-auto pb-2 -mb-px no-scrollbar">
+        <button onclick="switchTab('map')" id="tab-map" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-t-xl font-heading font-semibold text-sm whitespace-nowrap transition">
+          <span>🗺️</span> แผนที่ 10 ระดับ
+        </button>
+        <button onclick="switchTab('knowledge')" id="tab-knowledge" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-t-xl font-heading font-semibold text-sm whitespace-nowrap transition">
+          <span>📚</span> คลังความรู้
+        </button>
+        <button onclick="switchTab('games')" id="tab-games" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-t-xl font-heading font-semibold text-sm whitespace-nowrap transition">
+          <span>🎮</span> โหมดเกม
+        </button>
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-t-xl font-heading font-semibold text-sm whitespace-nowrap transition">
+          <span>📊</span> สรุปผลการเรียน
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: 10-LEVEL PROGRESSION MAP ==================== -->
+    <section id="view-map" class="fade-in">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-indigo-900 via-violet-900 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-heading font-semibold mb-3">
+              เส้นทางสู่ปรมาจารย์ดนตรี • 10 ระดับความยาก
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">พิชิตภารกิจ EarHero ทีละระดับ</h2>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+              แต่ละระดับประกอบด้วย <strong>แบบทดสอบก่อนเรียน (Pre-test)</strong> 4 ข้อ, <strong>บทเรียนสรุปพร้อมเสียงตัวอย่าง</strong>, และ <strong>แบบทดสอบหลังเรียน (Post-test)</strong> 5 ข้อใหม่ไม่ซ้ำเดิม ทำคะแนน Post-test ให้ได้อย่างน้อย 60% (3/5 ข้อ) เพื่อปลดล็อกด่านถัดไป!
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 min-w-[210px] text-center">
+            <div class="text-xs text-indigo-200 font-heading mb-1">ความคืบหน้าทั้งหมด</div>
+            <div class="text-3xl font-extrabold text-amber-400 font-heading" id="map-progress-text">0 / 10 ด่าน</div>
+            <div class="w-full bg-indigo-950/60 h-2.5 rounded-full mt-2 overflow-hidden">
+              <div id="map-progress-bar" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10-Level Grid -->
+      <div id="levels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: KNOWLEDGE HUB ==================== -->
+    <section id="view-knowledge" class="hidden fade-in">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">คลังความรู้ดนตรี (Knowledge Hub)</h2>
+        <p class="text-slate-600 mt-1">เรียนรู้และทดลองฟังเสียงจริงครบทั้ง 3 เสาหลัก: ประวัติศาสตร์ดนตรีตะวันตก, ทฤษฎีดนตรี และเครื่องดนตรี</p>
+      </div>
+
+      <!-- 3 Pillar Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="switchKnowledgePillar('history')" id="pillar-btn-history" class="pillar-btn px-5 py-2.5 rounded-2xl font-heading font-semibold text-sm transition shadow-sm">
+          🏛️ 1. ประวัติศาสตร์ดนตรีตะวันตก
+        </button>
+        <button onclick="switchKnowledgePillar('theory')" id="pillar-btn-theory" class="pillar-btn px-5 py-2.5 rounded-2xl font-heading font-semibold text-sm transition shadow-sm">
+          🎼 2. ทฤษฎีดนตรี
+        </button>
+        <button onclick="switchKnowledgePillar('instruments')" id="pillar-btn-instruments" class="pillar-btn px-5 py-2.5 rounded-2xl font-heading font-semibold text-sm transition shadow-sm">
+          🎻 3. เครื่องดนตรีและเสียง
+        </button>
+      </div>
+
+      <!-- Pillar 1: Western Music History -->
+      <div id="pillar-history" class="space-y-4">
+        <div id="history-timeline" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Pillar 2: Music Theory -->
+      <div id="pillar-theory" class="hidden space-y-6">
+        <!-- Sub-tabs for Theory -->
+        <div class="flex flex-wrap gap-2 bg-slate-200/70 p-1.5 rounded-2xl w-fit">
+          <button onclick="switchTheorySubtab('symbols')" id="theory-sub-symbols" class="theory-sub-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition">
+            สัญลักษณ์ทางดนตรี
+          </button>
+          <button onclick="switchTheorySubtab('rhythm')" id="theory-sub-rhythm" class="theory-sub-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition">
+            อัตราจังหวะและตัวหยุด
+          </button>
+          <button onclick="switchTheorySubtab('scales')" id="theory-sub-scales" class="theory-sub-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition">
+            บันไดเสียงและคีย์บอร์ด
+          </button>
+        </div>
+
+        <!-- Theory Sub 1: Symbols -->
+        <div id="theory-content-symbols" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Theory Sub 2: Rhythm & Rests + Interactive Metronome -->
+        <div id="theory-content-rhythm" class="hidden space-y-6">
+          <!-- Interactive Time Signature & Rhythm Player -->
+          <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+              <div>
+                <h3 class="text-xl font-bold text-slate-900">เครื่องเล่นอัตราจังหวะ (Interactive Time Signature Player)</h3>
+                <p class="text-sm text-slate-600">เลือกอัตราจังหวะและปรับความเร็ว (BPM) เพื่อฟังเสียงเน้นจังหวะตก (สีทอง) และจังหวะรอง (สีม่วง)</p>
+              </div>
+              <button id="btn-metronome-toggle" onclick="toggleMetronome()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold shadow-md transition flex items-center justify-center gap-2">
+                <span>▶️</span> เริ่มเล่นจังหวะ
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="space-y-4">
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="setTimeSignature('2/4')" id="ts-24" class="ts-btn px-4 py-2 rounded-xl font-heading font-bold border-2 transition">2/4 (มาร์ช)</button>
+                  <button onclick="setTimeSignature('3/4')" id="ts-34" class="ts-btn px-4 py-2 rounded-xl font-heading font-bold border-2 transition">3/4 (วอลทซ์)</button>
+                  <button onclick="setTimeSignature('4/4')" id="ts-44" class="ts-btn px-4 py-2 rounded-xl font-heading font-bold border-2 transition">4/4 (มาตรฐาน)</button>
+                  <button onclick="setTimeSignature('6/8')" id="ts-68" class="ts-btn px-4 py-2 rounded-xl font-heading font-bold border-2 transition">6/8 (จังหวะผสม)</button>
+                </div>
+                <div>
+                  <div class="flex justify-between text-sm font-semibold text-slate-700 mb-1">
+                    <span>ความเร็ว (Tempo)</span>
+                    <span class="text-indigo-600 font-heading" id="bpm-display">100 BPM</span>
+                  </div>
+                  <input type="range" id="bpm-slider" min="60" max="160" value="100" oninput="updateBPM(this.value)" class="w-full accent-indigo-600 cursor-pointer">
+                </div>
+                <p id="ts-description" class="text-sm text-slate-600 bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+                  อัตราจังหวะ 4/4: ใน 1 ห้องมี 4 จังหวะ โน้ตตัวดำมีค่าเท่ากับ 1 จังหวะ (เน้นจังหวะที่ 1)
+                </p>
+              </div>
+
+              <!-- Visual Beat Lights -->
+              <div class="bg-slate-900 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[150px]">
+                <div id="beat-lights" class="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
+                  <!-- Rendered by JS -->
+                </div>
+                <div class="text-xs text-slate-400 mt-4 font-heading">ไฟสีทอง = จังหวะหนัก (Downbeat) • ไฟสีม่วง = จังหวะเบา</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Note & Rest Comparison Chart -->
+          <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 overflow-x-auto">
+            <h3 class="text-xl font-bold text-slate-900 mb-4">ตารางเปรียบเทียบค่าตัวโน้ตและตัวหยุด (Notes & Rests)</h3>
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr class="bg-indigo-50 text-indigo-900 font-heading text-sm">
+                  <th class="p-3 rounded-tl-xl">ชื่อภาษาไทย / อังกฤษ</th>
+                  <th class="p-3 text-center">รูปตัวโน้ต</th>
+                  <th class="p-3 text-center">รูปตัวหยุด</th>
+                  <th class="p-3 text-center">ค่าจังหวะ (ใน 4/4)</th>
+                  <th class="p-3 rounded-tr-xl text-center">ทดลองฟัง</th>
+                </tr>
+              </thead>
+              <tbody id="rhythm-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Theory Sub 3: Scales & Interactive Piano -->
+        <div id="theory-content-scales" class="hidden space-y-6">
+          <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+              <div>
+                <h3 class="text-xl font-bold text-slate-900">คีย์บอร์ดจำลองและบันไดเสียง (Interactive Scale Lab)</h3>
+                <p class="text-sm text-slate-600">คลิกที่แป้นเปียโนเพื่อเล่นเสียง หรือเลือกบันไดเสียงด้านล่างเพื่อดูโครงสร้างและฟังเสียงไล่ระดับ</p>
+              </div>
+              <button onclick="playSelectedScale()" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-semibold shadow-md transition flex items-center justify-center gap-2">
+                <span>🎹</span> ฟังเสียงบันไดเสียงที่เลือก
+              </button>
+            </div>
+
+            <!-- Scale Selector Pills -->
+            <div class="flex flex-wrap gap-2 mb-4" id="scale-selector-btns">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Scale Formula Info -->
+            <div id="scale-info-box" class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 mb-6 text-sm text-indigo-950">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Interactive Piano -->
+            <div class="overflow-x-auto pb-2">
+              <div id="interactive-piano" class="piano-container min-w-[540px] max-w-3xl mx-auto">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 3: Instruments & Sound Lab -->
+      <div id="pillar-instruments" class="hidden space-y-6">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterInstruments('all')" id="inst-filter-all" class="inst-filter-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition">ทั้งหมด (12)</button>
+          <button onclick="filterInstruments('strings')" id="inst-filter-strings" class="inst-filter-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition">🎻 เครื่องสาย (Strings)</button>
+          <button onclick="filterInstruments('winds')" id="inst-filter-winds" class="inst-filter-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition">🎺 เครื่องเป่า (Winds)</button>
+          <button onclick="filterInstruments('percussion')" id="inst-filter-percussion" class="inst-filter-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition">🥁 เครื่องกระทบ (Percussion)</button>
+        </div>
+
+        <div id="instruments-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MINI-GAMES ARENA ==================== -->
+    <section id="view-games" class="hidden fade-in">
+      <div class="mb-6">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">โหมดเกมฝึกทักษะ (Mini-Games Arena)</h2>
+        <p class="text-slate-600 mt-1">ฝึกฝนหูและปฏิกิริยาตอบสนองทางดนตรี สะสมคอมโบและทำลายสถิติสูงสุดของคุณ!</p>
+      </div>
+
+      <!-- Game Selection Cards -->
+      <div id="games-menu" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Game 1 -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col justify-between hover:shadow-xl transition">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mb-4">🕵️‍♂️</div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">1. นักสืบเสียงดนตรี</h3>
+            <p class="text-sm text-slate-600 mb-4">ฟังเสียงเครื่องดนตรีที่สังเคราะห์ขึ้น แล้วทายให้ถูกว่าเป็นเครื่องดนตรีชนิดใดก่อนเวลาจะหมด! ยิ่งตอบถูกติดกันยิ่งได้คะแนนคูณ</p>
+          </div>
+          <div>
+            <div class="text-xs font-heading font-semibold text-amber-600 mb-3" id="hs-game1">🏆 สถิติสูงสุด: 0 คะแนน</div>
+            <button onclick="startMiniGame('detective')" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold shadow transition">เริ่มเล่นเกมนี้</button>
+          </div>
+        </div>
+
+        <!-- Game 2 -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col justify-between hover:shadow-xl transition">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-4">⚡</div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">2. นักล่าจังหวะและสัญลักษณ์</h3>
+            <p class="text-sm text-slate-600 mb-4">ทดสอบความไวในการอ่านสัญลักษณ์ทางดนตรี ค่าตัวโน้ต-ตัวหยุด และฟังจังหวะเพื่อทายอัตราจังหวะ (2/4, 3/4, 4/4, 6/8)</p>
+          </div>
+          <div>
+            <div class="text-xs font-heading font-semibold text-amber-600 mb-3" id="hs-game2">🏆 สถิติสูงสุด: 0 คะแนน</div>
+            <button onclick="startMiniGame('rhythm')" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-semibold shadow transition">เริ่มเล่นเกมนี้</button>
+          </div>
+        </div>
+
+        <!-- Game 3 -->
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col justify-between hover:shadow-xl transition">
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-4">🎹</div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">3. หูทองคำทายบันไดเสียง</h3>
+            <p class="text-sm text-slate-600 mb-4">ฟังเสียงไล่ระดับโน้ตแล้วแยกแยะให้ได้ว่าคือ บันไดเสียงเมเจอร์ (Major), ไมเนอร์ (Minor) หรือ เพนทาโทนิก (Pentatonic)</p>
+          </div>
+          <div>
+            <div class="text-xs font-heading font-semibold text-amber-600 mb-3" id="hs-game3">🏆 สถิติสูงสุด: 0 คะแนน</div>
+            <button onclick="startMiniGame('scale')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-semibold shadow transition">เริ่มเล่นเกมนี้</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Game Stage -->
+      <div id="game-stage" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 max-w-2xl mx-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+          <div>
+            <h3 id="game-stage-title" class="text-xl font-bold text-slate-900">ชื่อเกม</h3>
+            <div class="text-xs text-slate-500 font-heading" id="game-stage-round">รอบที่ 1 / 8</div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-center">
+              <div class="text-[10px] text-slate-400 font-heading">คอมโบ</div>
+              <div id="game-combo" class="text-lg font-extrabold text-amber-500 font-heading">x1</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] text-slate-400 font-heading">คะแนน</div>
+              <div id="game-score" class="text-lg font-extrabold text-indigo-600 font-heading">0</div>
+            </div>
+            <button onclick="exitMiniGame()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-heading font-semibold">ออก</button>
+          </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-6">
+          <div id="game-timer-bar" class="bg-indigo-600 h-full transition-all duration-100" style="width: 100%"></div>
+        </div>
+
+        <!-- Question / Visual / Audio Area -->
+        <div id="game-prompt-area" class="text-center mb-6">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Options -->
+        <div id="game-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="game-feedback" class="hidden mt-5 p-3 rounded-2xl text-center font-heading font-semibold text-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PROGRESS & ANALYTICS ==================== -->
+    <section id="view-analytics" class="hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">สรุปผลการเรียนและพัฒนาการ (Analytics)</h2>
+        <p class="text-slate-600 mt-1">ติดตามผลคะแนน Pre-test เทียบกับ Post-test ทั้ง 10 ระดับ และความเชี่ยวชาญในแต่ละด้าน</p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-heading text-slate-500">ระดับที่ผ่านแล้ว</div>
+          <div class="text-3xl font-extrabold text-indigo-600 font-heading mt-1" id="stat-passed">0 / 10</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-heading text-slate-500">เฉลี่ย Pre-test</div>
+          <div class="text-3xl font-extrabold text-slate-700 font-heading mt-1" id="stat-pre-avg">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-heading text-slate-500">เฉลี่ย Post-test</div>
+          <div class="text-3xl font-extrabold text-emerald-600 font-heading mt-1" id="stat-post-avg">0%</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="text-xs font-heading text-slate-500">พัฒนาการเฉลี่ย</div>
+          <div class="text-3xl font-extrabold text-amber-500 font-heading mt-1" id="stat-delta">+0%</div>
+        </div>
+      </div>
+
+      <!-- Mastery Bars across 3 Pillars -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">ความเชี่ยวชาญแยกตาม 3 หมวดหมู่หลัก</h3>
+        <div class="space-y-4" id="mastery-bars">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Pre-test vs Post-test Table / Chart -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 overflow-x-auto">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">เปรียบเทียบคะแนน Pre-test และ Post-test รายระดับ (1-10)</h3>
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 font-heading text-xs uppercase">
+              <th class="p-3 rounded-tl-xl">ระดับ</th>
+              <th class="p-3">Pre-test (%)</th>
+              <th class="p-3">Post-test (%)</th>
+              <th class="p-3">พัฒนาการ</th>
+              <th class="p-3 rounded-tr-xl">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="analytics-table-body" class="divide-y divide-slate-100 text-sm">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Achievement Badges -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-900 mb-4">เหรียญตราความสำเร็จ (Achievements)</h3>
+        <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LEVEL WORKSPACE MODAL (Pre-test -> Lesson -> Post-test -> Result) ==================== -->
+  <div id="level-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden fade-in my-auto">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-indigo-900 to-violet-800 text-white p-5 flex items-center justify-between">
+        <div>
+          <span id="modal-level-badge" class="text-xs font-heading font-bold uppercase tracking-wider text-amber-300">ระดับที่ 1</span>
+          <h3 id="modal-level-title" class="text-lg sm:text-xl font-bold leading-snug">ชื่อระดับ</h3>
+        </div>
+        <button onclick="closeLevelModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Stepper Bar -->
+      <div class="bg-indigo-50 px-5 py-3 border-b border-indigo-100 flex items-center justify-between text-xs sm:text-sm font-heading">
+        <div id="step-ind-1" class="flex items-center gap-1.5 font-bold text-indigo-700">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">1</span> Pre-test (4 ข้อ)
+        </div>
+        <div class="h-0.5 flex-1 bg-indigo-200 mx-2"></div>
+        <div id="step-ind-2" class="flex items-center gap-1.5 text-slate-400">
+          <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">2</span> บทเรียนประจำด่าน
+        </div>
+        <div class="h-0.5 flex-1 bg-indigo-200 mx-2"></div>
+        <div id="step-ind-3" class="flex items-center gap-1.5 text-slate-400">
+          <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">3</span> Post-test (5 ข้อ)
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-body" class="p-5 sm:p-7 overflow-y-auto flex-1">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL (No alert/confirm!) ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center fade-in">
+      <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto mb-3">⚠️</div>
+      <h3 class="text-lg font-bold text-slate-900 mb-2">รีเซ็ตความคืบหน้าทั้งหมด?</h3>
+      <p class="text-sm text-slate-600 mb-6">คะแนน Pre-test, Post-test, XP และสถิติเกมทั้งหมดจะถูกลบและเริ่มต้นใหม่ที่ระดับ 1</p>
+      <div class="flex gap-3">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-semibold text-sm">ยกเลิก</button>
+        <button onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-heading font-semibold text-sm">ยืนยันรีเซ็ต</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-heading text-sm flex items-center gap-2 fade-in">
+    <span id="toast-msg">ข้อความแจ้งเตือน</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SOUND ENGINE (Synthesized Instruments, Scales, Metronome)
+    // =========================================================================
+    const SoundEngine = {
+      ctx: null,
+      isMuted: false,
+      metronomeInterval: null,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      // Helper: White noise buffer for percussion & breath
+      createNoiseBuffer(duration = 1.0) {
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      },
+
+      // Clean Piano Note
+      playPiano(freq = 261.63, duration = 0.7, startTime = null) {
+        if (this.isMuted) return;
+        this.init();
+        const now = startTime !== null ? startTime : this.ctx.currentTime;
+        const masterGain = this.ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, now);
+        masterGain.gain.linearRampToValueAtTime(0.32, now + 0.015);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        masterGain.connect(this.ctx.destination);
+
+        [1, 2, 3].forEach((mult, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq * mult, now);
+          g.gain.setValueAtTime(idx === 0 ? 1 : (idx === 1 ? 0.35 : 0.12), now);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + duration + 0.05);
+        });
+      },
+
+      // Metronome Click
+      playClick(isAccent = false, startTime = null) {
+        if (this.isMuted) return;
+        this.init();
+        const now = startTime !== null ? startTime : this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isAccent ? 1200 : 750, now);
+        osc.frequency.exponentialRampToValueAtTime(isAccent ? 600 : 400, now + 0.05);
+        gain.gain.setValueAtTime(isAccent ? 0.45 : 0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      },
+
+      // Play Distinct Instrument Timbres
+      playInstrument(id) {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+
+        switch (id) {
+          case 'violin': {
+            // Sawtooth + bandpass + vibrato + bowed envelope (2 notes)
+            [440, 523.25].forEach((freq, i) => {
+              const t = now + i * 0.55;
+              const osc = this.ctx.createOscillator();
+              const lfo = this.ctx.createOscillator();
+              const lfoGain = this.ctx.createGain();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, t);
+              lfo.frequency.setValueAtTime(5.5, t);
+              lfoGain.gain.setValueAtTime(5, t);
+              lfo.connect(lfoGain);
+              lfoGain.connect(osc.frequency);
+
+              filter.type = 'bandpass';
+              filter.frequency.setValueAtTime(1400, t);
+              filter.Q.setValueAtTime(1.5, t);
+
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.28, t + 0.14);
+              gain.gain.linearRampToValueAtTime(0.22, t + 0.45);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
+
+              osc.connect(filter);
+              filter.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(t); lfo.start(t);
+              osc.stop(t + 0.6); lfo.stop(t + 0.6);
+            });
+            break;
+          }
+          case 'cello': {
+            // Warm low bowed timbre
+            [130.81, 164.81].forEach((freq, i) => {
+              const t = now + i * 0.65;
+              const osc = this.ctx.createOscillator();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, t);
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(520, t);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.35, t + 0.18);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.68);
+              osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 0.7);
+            });
+            break;
+          }
+          case 'guitar': {
+            // Plucked nylon chord arpeggio
+            [196, 246.94, 293.66, 392].forEach((freq, i) => {
+              const t = now + i * 0.18;
+              const osc = this.ctx.createOscillator();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, t);
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(2200, t);
+              filter.frequency.exponentialRampToValueAtTime(450, t + 0.6);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.32, t + 0.01);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+              osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 0.8);
+            });
+            break;
+          }
+          case 'harp': {
+            // Bright crystalline arpeggio
+            [261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach((freq, i) => {
+              const t = now + i * 0.09;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.25, t + 0.01);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 1.15);
+            });
+            break;
+          }
+          case 'flute': {
+            // Pure sine + breathy noise + gentle vibrato
+            [587.33, 659.25, 783.99].forEach((freq, i) => {
+              const t = now + i * 0.36;
+              const osc = this.ctx.createOscillator();
+              const lfo = this.ctx.createOscillator();
+              const lfoGain = this.ctx.createGain();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, t);
+              lfo.frequency.setValueAtTime(5, t);
+              lfoGain.gain.setValueAtTime(4, t);
+              lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.24, t + 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); lfo.start(t);
+              osc.stop(t + 0.4); lfo.stop(t + 0.4);
+
+              // Breath noise
+              const noise = this.ctx.createBufferSource();
+              noise.buffer = this.createNoiseBuffer(0.35);
+              const nf = this.ctx.createBiquadFilter();
+              nf.type = 'bandpass'; nf.frequency.setValueAtTime(2400, t);
+              const ng = this.ctx.createGain();
+              ng.gain.setValueAtTime(0.03, t);
+              ng.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+              noise.connect(nf); nf.connect(ng); ng.connect(this.ctx.destination);
+              noise.start(t); noise.stop(t + 0.35);
+            });
+            break;
+          }
+          case 'clarinet': {
+            // Hollow odd-harmonic square + lowpass
+            [293.66, 349.23, 392].forEach((freq, i) => {
+              const t = now + i * 0.38;
+              const osc = this.ctx.createOscillator();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(freq, t);
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(950, t);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.18, t + 0.05);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+              osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 0.4);
+            });
+            break;
+          }
+          case 'trumpet': {
+            // Bright brassy sawtooth with filter swell (fanfare)
+            [392, 523.25, 659.25].forEach((freq, i) => {
+              const t = now + i * 0.32;
+              const osc = this.ctx.createOscillator();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, t);
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(600, t);
+              filter.frequency.linearRampToValueAtTime(2800, t + 0.08);
+              filter.frequency.exponentialRampToValueAtTime(1200, t + 0.35);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.24, t + 0.04);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+              osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 0.4);
+            });
+            break;
+          }
+          case 'frenchhorn': {
+            // Mellow warm brass
+            [220, 261.63].forEach((freq, i) => {
+              const t = now + i * 0.55;
+              const osc = this.ctx.createOscillator();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(freq, t);
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(750, t);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.28, t + 0.14);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+              osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 0.65);
+            });
+            break;
+          }
+          case 'xylophone': {
+            // Bright percussive sine + high overtone
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const t = now + i * 0.18;
+              const osc1 = this.ctx.createOscillator();
+              const osc2 = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc1.type = 'sine'; osc1.frequency.setValueAtTime(freq, t);
+              osc2.type = 'sine'; osc2.frequency.setValueAtTime(freq * 3, t);
+              gain.gain.setValueAtTime(0.32, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+              osc1.connect(gain); osc2.connect(gain); gain.connect(this.ctx.destination);
+              osc1.start(t); osc2.start(t);
+              osc1.stop(t + 0.3); osc2.stop(t + 0.3);
+            });
+            break;
+          }
+          case 'timpani': {
+            // Pitched drum with pitch drop
+            [110, 146.83].forEach((freq, i) => {
+              const t = now + i * 0.5;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq * 1.18, t);
+              osc.frequency.exponentialRampToValueAtTime(freq, t + 0.12);
+              gain.gain.setValueAtTime(0.5, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+              osc.connect(gain); gain.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 0.8);
+            });
+            break;
+          }
+          case 'snare': {
+            // Snappy filtered noise + body thump (2 hits)
+            [0, 0.25, 0.42].forEach((offset) => {
+              const t = now + offset;
+              const noise = this.ctx.createBufferSource();
+              noise.buffer = this.createNoiseBuffer(0.2);
+              const filter = this.ctx.createBiquadFilter();
+              filter.type = 'highpass'; filter.frequency.setValueAtTime(1100, t);
+              const ng = this.ctx.createGain();
+              ng.gain.setValueAtTime(0.38, t);
+              ng.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+              noise.connect(filter); filter.connect(ng); ng.connect(this.ctx.destination);
+              noise.start(t); noise.stop(t + 0.2);
+
+              const osc = this.ctx.createOscillator();
+              const og = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(190, t);
+              osc.frequency.exponentialRampToValueAtTime(95, t + 0.08);
+              og.gain.setValueAtTime(0.35, t);
+              og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+              osc.connect(og); og.connect(this.ctx.destination);
+              osc.start(t); osc.stop(t + 0.12);
+            });
+            break;
+          }
+          case 'cymbal': {
+            // Metallic high-pass shimmer
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = this.createNoiseBuffer(1.4);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass'; filter.frequency.setValueAtTime(4200, now);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
+            noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+            noise.start(now); noise.stop(now + 1.4);
+            break;
+          }
+        }
+      },
+
+      // Play Musical Era Motif
+      playEraMotif(eraId) {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const motifs = {
+          medieval: [293.66, 329.63, 349.23, 329.63, 293.66], // Gregorian Chant D-E-F-E-D
+          renaissance: [261.63, 329.63, 392.00, 329.63, 261.63], // Smooth polyphonic triad
+          baroque: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 261.63], // Harpsichord-like arpeggio
+          classical: [261.63, 392.00, 329.63, 392.00, 293.66, 392.00, 261.63], // Alberti style
+          romantic: [220.00, 329.63, 392.00, 440.00, 392.00, 329.63], // Expressive sweeping
+          modern: [261.63, 293.66, 329.63, 369.99, 415.30, 466.16] // Whole-tone scale
+        };
+        const notes = motifs[eraId] || motifs.classical;
+        const step = eraId === 'medieval' ? 0.45 : (eraId === 'baroque' ? 0.18 : 0.28);
+        notes.forEach((f, idx) => {
+          this.playPiano(f, step * 1.4, now + idx * step);
+        });
+      },
+
+      // Play a sequence of frequencies (Scale)
+      playScaleNotes(freqs, onStep = null) {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        freqs.forEach((f, i) => {
+          this.playPiano(f, 0.45, now + i * 0.28);
+          if (onStep) {
+            setTimeout(() => onStep(i), i * 280);
+          }
+        });
+        if (onStep) {
+          setTimeout(() => onStep(-1), freqs.length * 280 + 200);
+        }
+      },
+
+      // Play short Time Signature Demo (2 bars)
+      playRhythmPattern(timeSig) {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const beatsMap = { '2/4': 2, '3/4': 3, '4/4': 4, '6/8': 6 };
+        const beats = beatsMap[timeSig] || 4;
+        const interval = timeSig === '6/8' ? 0.24 : 0.42;
+        for (let bar = 0; bar < 2; bar++) {
+          for (let b = 0; b < beats; b++) {
+            const isAccent = (b === 0) || (timeSig === '6/8' && b === 3);
+            this.playClick(isAccent, now + (bar * beats + b) * interval);
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. CURRICULUM DATA (History, Theory, Instruments, 10 Levels with 90 Qs)
+    // =========================================================================
+    const HISTORY_ERAS = [
+      {
+        id: 'medieval',
+        name: 'ยุคกลาง (Medieval)',
+        period: 'ค.ศ. 500 – 1400',
+        color: 'from-stone-700 to-amber-900',
+        desc: 'ดนตรีส่วนใหญ่เกี่ยวข้องกับศาสนาคริสต์ เน้นการขับร้องประสานเสียงแนวเดียว (Monophony) ที่เรียกว่า บทสวดเกรกอเรียน (Gregorian Chant) ยังไม่มีเครื่องดนตรีประกอบในโบสถ์',
+        composers: 'Hildegard von Bingen, Guillaume de Machaut',
+        highlight: 'กำเนิดการบันทึกโน้ตดนตรีบนบรรทัด 4 เส้น'
+      },
+      {
+        id: 'renaissance',
+        name: 'ยุคฟื้นฟูศิลปวิทยา (Renaissance)',
+        period: 'ค.ศ. 1400 – 1600',
+        color: 'from-amber-700 to-orange-800',
+        desc: 'ยุคแห่งการฟื้นฟูศิลปะ ดนตรีพัฒนาสู่การประสานเสียงหลายแนว (Polyphony) ที่กลมกลืนไพเราะ เกิดดนตรีคฤหัสถ์ (Secular Music) และเครื่องดนตรีประเภทลูต (Lute)',
+        composers: 'Palestrina, Josquin des Prez',
+        highlight: 'ยุคทองของการขับร้องประสานเสียงแบบ A Cappella'
+      },
+      {
+        id: 'baroque',
+        name: 'ยุคบาโรก (Baroque)',
+        period: 'ค.ศ. 1600 – 1750',
+        color: 'from-purple-800 to-indigo-900',
+        desc: 'ดนตรีมีความหรูหรา อลังการ มีการประดับตกแต่งเสียง (Ornamentation) ใช้แนวเบสต่อเนื่อง (Basso Continuo) และเกิดรูปแบบอุปรากร (Opera) กับคอนแชร์โต (Concerto)',
+        composers: 'J.S. Bach, Vivaldi, Handel',
+        highlight: 'เครื่องดนตรีเด่นคือ ฮาร์ปซิคอร์ด (Harpsichord) และไวโอลิน'
+      },
+      {
+        id: 'classical',
+        name: 'ยุคคลาสสิก (Classical)',
+        period: 'ค.ศ. 1750 – 1820',
+        color: 'from-blue-700 to-indigo-800',
+        desc: 'เน้นความสมดุล เรียบง่าย ชัดเจน มีระเบียบแบบแผน ทำนองไพเราะฟังง่ายแบบ Homophony เกิดวงซิมโฟนีออร์เคสตราที่สมบูรณ์ และเปียโนเริ่มเข้ามาแทนที่ฮาร์ปซิคอร์ด',
+        composers: 'Mozart, Haydn, Beethoven (ยุคต้น)',
+        highlight: 'รูปแบบโซนาตา (Sonata Form) และซิมโฟนี (Symphony)'
+      },
+      {
+        id: 'romantic',
+        name: 'ยุคโรแมนติก (Romantic)',
+        period: 'ค.ศ. 1820 – 1900',
+        color: 'from-rose-700 to-pink-900',
+        desc: 'เน้นการแสดงออกทางอารมณ์ ความรู้สึก จินตนาการ และชาตินิยมอย่างเต็มที่ วงออร์เคสตรามีขนาดใหญ่ขึ้นมาก มีการใช้ความดัง-เบา (Dynamics) ที่กว้างและเร้าใจ',
+        composers: 'Chopin, Tchaikovsky, Liszt, Brahms',
+        highlight: 'ดนตรีบรรยายเรื่องราว (Program Music) และเปียโนโซโล่'
+      },
+      {
+        id: 'modern',
+        name: 'ยุคศตวรรษที่ 20 – ปัจจุบัน (Modern)',
+        period: 'ค.ศ. 1900 – ปัจจุบัน',
+        color: 'from-teal-700 to-emerald-900',
+        desc: 'เปิดกว้างทางความคิดสร้างสรรค์ แหกกฎเกณฑ์เดิมๆ เกิดแนวดนตรีหลากหลาย เช่น อิมเพรสชันนิสม์ (Impressionism), แจ๊ส (Jazz), ดนตรีอิเล็กทรอนิกส์ และเพลงป๊อปสมัยใหม่',
+        composers: 'Debussy, Stravinsky, John Williams',
+        highlight: 'การใช้บันไดเสียงใหม่ๆ และเทคโนโลยีสังเคราะห์เสียง'
+      }
+    ];
+
+    const THEORY_SYMBOLS = [
+      { name: 'กุญแจซอล (Treble Clef)', svg: '<text x="50%" y="68%" text-anchor="middle" font-size="48" fill="#4f46e5">𝄞</text>', desc: 'ใช้บันทึกโน้ตเสียงสูง หัวกุญแจวนรอบเส้นที่ 2 ซึ่งแทนเสียงซอล (G)' },
+      { name: 'กุญแจฟา (Bass Clef)', svg: '<text x="50%" y="68%" text-anchor="middle" font-size="44" fill="#4f46e5">𝄢</text>', desc: 'ใช้บันทึกโน้ตเสียงต่ำ จุดสองจุดคร่อมเส้นที่ 4 ซึ่งแทนเสียงฟา (F)' },
+      { name: 'ชาร์ป (Sharp)', svg: '<text x="50%" y="68%" text-anchor="middle" font-size="46" fill="#d97706">♯</text>', desc: 'แปลงเสียงตัวโน้ตให้สูงขึ้นครึ่งเสียง (Semitone)' },
+      { name: 'แฟลต (Flat)', svg: '<text x="50%" y="68%" text-anchor="middle" font-size="46" fill="#d97706">♭</text>', desc: 'แปลงเสียงตัวโน้ตให้ต่ำลงครึ่งเสียง (Semitone)' },
+      { name: 'เนเชอรัล (Natural)', svg: '<text x="50%" y="68%" text-anchor="middle" font-size="46" fill="#059669">♮</text>', desc: 'ยกเลิกเครื่องหมายชาร์ปหรือแฟลต ให้กลับเป็นเสียงปกติ' },
+      { name: 'ไดนามิก (p / mf / f)', svg: '<text x="50%" y="64%" text-anchor="middle" font-size="28" font-style="italic" font-weight="bold" fill="#7c3aed">p  mf  f</text>', desc: 'p (Piano) = เบา, mf = ดังปานกลาง, f (Forte) = ดัง, ff = ดังมาก' },
+      { name: 'เฟอร์มาตา (Fermata)', svg: '<text x="50%" y="68%" text-anchor="middle" font-size="46" fill="#e11d48">𝄐</text>', desc: 'ยืดเสียงตัวโน้ตหรือตัวหยุดให้นานกว่าปกติตามความเหมาะสม' },
+      { name: 'เครื่องหมายย้อน (Repeat)', svg: '<text x="50%" y="66%" text-anchor="middle" font-size="40" fill="#0f172a">𝄆 𝄇</text>', desc: 'สั่งให้บรรเลงย้อนกลับไปเล่นท่อนดนตรีนั้นซ้ำอีกครั้ง' }
+    ];
+
+    const RHYTHM_DATA = [
+      { name: 'ตัวกลม (Whole Note)', noteSym: '𝅝', restSym: '𝄻', beats: '4 จังหวะ', dur: 1.4 },
+      { name: 'ตัวขาว (Half Note)', noteSym: '𝅗𝅥', restSym: '𝄼', beats: '2 จังหวะ', dur: 0.75 },
+      { name: 'ตัวดำ (Quarter Note)', noteSym: '♩', restSym: '𝄽', beats: '1 จังหวะ', dur: 0.38 },
+      { name: 'เขบ็ต 1 ชั้น (Eighth Note)', noteSym: '♪', restSym: '𝄾', beats: '1/2 จังหวะ', dur: 0.2 },
+      { name: 'เขบ็ต 2 ชั้น (Sixteenth Note)', noteSym: '𝅘𝅥𝅯', restSym: '𝄿', beats: '1/4 จังหวะ', dur: 0.12 }
+    ];
+
+    const PIANO_KEYS = [
+      { note: 'C4', th: 'โด', freq: 261.63, type: 'white' },
+      { note: 'C#4', th: 'โด#', freq: 277.18, type: 'black', pos: 8.8 },
+      { note: 'D4', th: 'เร', freq: 293.66, type: 'white' },
+      { note: 'D#4', th: 'เร#', freq: 311.13, type: 'black', pos: 21.5 },
+      { note: 'E4', th: 'มี', freq: 329.63, type: 'white' },
+      { note: 'F4', th: 'ฟา', freq: 349.23, type: 'white' },
+      { note: 'F#4', th: 'ฟา#', freq: 369.99, type: 'black', pos: 46.5 },
+      { note: 'G4', th: 'ซอล', freq: 392.00, type: 'white' },
+      { note: 'G#4', th: 'ซอล#', freq: 415.30, type: 'black', pos: 59.0 },
+      { note: 'A4', th: 'ลา', freq: 440.00, type: 'white' },
+      { note: 'A#4', th: 'ลา#', freq: 466.16, type: 'black', pos: 71.5 },
+      { note: 'B4', th: 'ที', freq: 493.88, type: 'white' },
+      { note: 'C5', th: 'โด(สูง)', freq: 523.25, type: 'white' }
+    ];
+
+    const SCALES_DATA = [
+      { id: 'c_major', name: 'C Major (โด เมเจอร์)', notes: ['C4','D4','E4','F4','G4','A4','B4','C5'], formula: 'เต็ม – เต็ม – ครึ่ง – เต็ม – เต็ม – เต็ม – ครึ่ง (W-W-H-W-W-W-H)', mood: 'สดใส ร่าเริง มั่นคง ไม่มีเครื่องหมายชาร์ปหรือแฟลต' },
+      { id: 'g_major', name: 'G Major (ซอล เมเจอร์)', notes: ['G4','A4','B4','C5'], fullFreqs: [392, 440, 493.88, 523.25, 587.33, 659.25, 739.99, 783.99], formula: 'เต็ม – เต็ม – ครึ่ง – เต็ม – เต็ม – เต็ม – ครึ่ง (มี F# 1 ตัว)', mood: 'สว่างไสว สดชื่น นิยมใช้ในเพลงป๊อปและโฟล์ก' },
+      { id: 'f_major', name: 'F Major (ฟา เมเจอร์)', notes: ['F4','G4','A4','A#4','C5'], fullFreqs: [349.23, 392, 440, 466.16, 523.25, 587.33, 659.25, 698.46], formula: 'เต็ม – เต็ม – ครึ่ง – เต็ม – เต็ม – เต็ม – ครึ่ง (มี Bb 1 ตัว)', mood: 'อบอุ่น นุ่มนวล ผ่อนคลาย' },
+      { id: 'a_minor', name: 'A Natural Minor (ลา ไมเนอร์)', notes: ['A4','B4','C5'], fullFreqs: [220, 246.94, 261.63, 293.66, 329.63, 349.23, 392, 440], formula: 'เต็ม – ครึ่ง – เต็ม – เต็ม – ครึ่ง – เต็ม – เต็ม (W-H-W-W-H-W-W)', mood: 'เศร้า ซาบซึ้ง ลุ่มลึก เป็นไมเนอร์คู่ขนานของ C Major' },
+      { id: 'c_pentatonic', name: 'C Major Pentatonic (บันไดเสียง 5 เสียง)', notes: ['C4','D4','E4','G4','A4','C5'], formula: 'ตัดโน้ตลำดับที่ 4 (ฟา) และ 7 (ที) ออก เหลือ 5 เสียงหลัก', mood: 'ไพเราะ ฟังง่าย ไม่มีเสียงกัดกัน นิยมในดนตรีพื้นบ้านและเอเชีย' }
+    ];
+
+    const INSTRUMENTS = [
+      { id: 'violin', name: 'ไวโอลิน', en: 'Violin', family: 'strings', familyTh: 'เครื่องสาย (สี)', desc: 'เครื่องสายขนาดเล็กที่สุดในตระกูลไวโอลิน ให้เสียงแหลมสูง กังวาน และไพเราะ ใช้คันชักสีบนสาย', icon: '🎻' },
+      { id: 'cello', name: 'เชลโล', en: 'Cello', family: 'strings', familyTh: 'เครื่องสาย (สี)', desc: 'เครื่องสายขนาดใหญ่กว่าไวโอลิน ต้องนั่งหนีบระหว่างเข่า ให้เสียงทุ้มนุ่มลึก อบอุ่นคล้ายเสียงมนุษย์', icon: '🎻' },
+      { id: 'guitar', name: 'กีตาร์คลาสสิก', en: 'Classical Guitar', family: 'strings', familyTh: 'เครื่องสาย (ดีด)', desc: 'เครื่องสาย 6 สายที่ใช้สายเอ็นไนลอน บรรเลงด้วยการใช้นิ้วดีด ให้เสียงนุ่มนวลและกังวาน', icon: '🎸' },
+      { id: 'harp', name: 'ฮาร์ป', en: 'Harp', family: 'strings', familyTh: 'เครื่องสาย (ดีด)', desc: 'เครื่องสายรูปทรงสามเหลี่ยมขนาดใหญ่ มีสายจำนวนมาก ให้เสียงใสกังวานชวนฝันเหมือนสายน้ำ', icon: '🎼' },
+      { id: 'flute', name: 'ฟลูต', en: 'Flute', family: 'winds', familyTh: 'เครื่องเป่าลมไม้', desc: 'เครื่องเป่าลมไม้ที่ไม่มีลิ้น (เป่าลมผ่านช่องปากเป่า) ให้เสียงใส บริสุทธิ์ และพลิ้วไหวคล้ายเสียงนก', icon: '🪈' },
+      { id: 'clarinet', name: 'คลาริเน็ต', en: 'Clarinet', family: 'winds', familyTh: 'เครื่องเป่าลมไม้', desc: 'เครื่องเป่าลมไม้ลิ้นเดี่ยว (Single Reed) ให้เสียงกลมกล่อม นุ่มนวล และมีช่วงเสียงที่กว้างมาก', icon: '🎷' },
+      { id: 'trumpet', name: 'ทรัมเป็ต', en: 'Trumpet', family: 'winds', familyTh: 'เครื่องเป่าทองเหลือง', desc: 'เครื่องเป่าทองเหลืองที่มีเสียงสูงที่สุด ให้เสียงเจิดจ้า ทรงพลัง และสง่างาม นิยมใช้เป่านำทำนอง', icon: '🎺' },
+      { id: 'frenchhorn', name: 'เฟรนช์ฮอร์น', en: 'French Horn', family: 'winds', familyTh: 'เครื่องเป่าทองเหลือง', desc: 'เครื่องเป่าทองเหลืองที่ท่อม้วนเป็นวงกลมและมีลำโพงกว้าง ให้เสียงทุ้มนุ่ม อบอุ่น และก้องกังวาน', icon: '📯' },
+      { id: 'xylophone', name: 'ไซโลโฟน', en: 'Xylophone', family: 'percussion', familyTh: 'เครื่องกระทบ (มีระดับเสียง)', desc: 'ระนาดไม้ตะวันตก ตีด้วยไม้หัวแข็ง ให้เสียงสั้น คมชัด สดใส และสามารถบรรเลงเป็นทำนองได้', icon: '🎹' },
+      { id: 'timpani', name: 'ทิมปานี', en: 'Timpani', family: 'percussion', familyTh: 'เครื่องกระทบ (มีระดับเสียง)', desc: 'กลองใบใหญ่รูปหม้อทองแดง สามารถเหยียบคันเหยียบเพื่อปรับระดับเสียงสูง-ต่ำได้ ให้เสียงทุ้มหนักแน่น', icon: '🥁' },
+      { id: 'snare', name: 'กลองสแนร์', en: 'Snare Drum', family: 'percussion', familyTh: 'เครื่องกระทบ (ไม่มีระดับเสียง)', desc: 'กลองสองหน้าที่มีสายแส้โลหะขึงใต้หน้ากลอง ให้เสียงคมชัด กระชับ เด่นชัดในการคุมจังหวะ', icon: '🥁' },
+      { id: 'cymbal', name: 'ฉาบ', en: 'Cymbal', family: 'percussion', familyTh: 'เครื่องกระทบ (ไม่มีระดับเสียง)', desc: 'แผ่นโลหะทองเหลืองทรงกลม ใช้ตีกระทบกันหรือใช้ไม้ตี ให้เสียงดังซ่ากังวานเพื่อเน้นจุดไคลแมกซ์', icon: '✨' }
+    ];
+
+    // =========================================================================
+    // 10 LEVELS WITH 4 UNIQUE PRE-TEST + 5 UNIQUE POST-TEST QUESTIONS EACH (90 Qs)
+    // =========================================================================
+    const LEVELS_DATA = [
+      {
+        id: 1,
+        pillar: 'instruments',
+        title: 'รู้จักเสียงและตระกูลเครื่องดนตรี',
+        subtitle: 'แยกแยะเครื่องสาย เครื่องเป่า และเครื่องกระทบ',
+        icon: '🎵',
+        lesson: {
+          summary: 'เครื่องดนตรีสากลแบ่งออกเป็น 3 กลุ่มใหญ่ตามลักษณะการกำเนิดเสียง ได้แก่ 1) เครื่องสาย (Strings) เกิดเสียงจากการสีหรือดีดสาย 2) เครื่องเป่า (Winds) เกิดเสียงจากการเป่าลม และ 3) เครื่องกระทบ (Percussion) เกิดเสียงจากการตี เขย่า หรือกระทบกัน',
+          points: [
+            'เครื่องสาย: ไวโอลิน, เชลโล, กีตาร์คลาสสิก, ฮาร์ป',
+            'เครื่องเป่า: ฟลูต, คลาริเน็ต, ทรัมเป็ต, เฟรนช์ฮอร์น',
+            'เครื่องกระทบ: กลองสแนร์, ทิมปานี, ไซโลโฟน, ฉาบ'
+          ],
+          demoAudio: [
+            { label: 'ฟังเสียงเครื่องสาย (ไวโอลิน)', type: 'instrument', value: 'violin' },
+            { label: 'ฟังเสียงเครื่องเป่า (ทรัมเป็ต)', type: 'instrument', value: 'trumpet' },
+            { label: 'ฟังเสียงเครื่องกระทบ (กลองสแนร์)', type: 'instrument', value: 'snare' }
+          ]
+        },
+        preTest: [
+          { q: 'เครื่องดนตรีชนิดใดจัดอยู่ในประเภท "เครื่องสาย" (Strings)?', opts: ['ไวโอลิน', 'ฟลูต', 'กลองสแนร์', 'ทรัมเป็ต'], ans: 0 },
+          { q: 'ฟังเสียงตัวอย่างนี้ แล้วทายว่าจัดอยู่ในตระกูลเครื่องดนตรีใด?', audio: { type: 'instrument', value: 'snare' }, opts: ['เครื่องสาย', 'เครื่องเป่า', 'เครื่องกระทบ', 'เครื่องลิ่มนิ้ว'], ans: 2 },
+          { q: 'เครื่องเป่าทองเหลือง (Brass) เกิดเสียงได้อย่างไร?', opts: ['การสีคันชักบนสาย', 'การเป่าลมผ่านริมฝีปากให้สั่นสะเทือน', 'การตีด้วยไม้', 'การดีดสายโลหะ'], ans: 1 },
+          { q: 'ฟังเสียงตัวอย่างนี้ จัดอยู่ในตระกูลเครื่องดนตรีใด?', audio: { type: 'instrument', value: 'flute' }, opts: ['เครื่องกระทบ', 'เครื่องสาย', 'เครื่องเป่า', 'เครื่องดีด'], ans: 2 }
+        ],
+        postTest: [
+          { q: 'เครื่องดนตรีใดต่อไปนี้ "ไม่ใช่" เครื่องกระทบ (Percussion)?', opts: ['ไซโลโฟน', 'ทิมปานี', 'ฉาบ', 'คลาริเน็ต'], ans: 3 },
+          { q: 'ฟังเสียงนี้ แล้วระบุว่าเป็นเสียงของเครื่องดนตรีกลุ่มใด?', audio: { type: 'instrument', value: 'guitar' }, opts: ['เครื่องสาย (ดีด)', 'เครื่องเป่าลมไม้', 'เครื่องกระทบ', 'เครื่องเป่าทองเหลือง'], ans: 0 },
+          { q: 'ฟลูต (Flute) และ คลาริเน็ต (Clarinet) จัดอยู่ในกลุ่มใด?', opts: ['เครื่องสาย', 'เครื่องเป่าลมไม้', 'เครื่องเป่าทองเหลือง', 'เครื่องกระทบ'], ans: 1 },
+          { q: 'ฟังเสียงนี้ จัดอยู่ในตระกูลเครื่องดนตรีใด?', audio: { type: 'instrument', value: 'cymbal' }, opts: ['เครื่องสาย', 'เครื่องเป่า', 'เครื่องกระทบ', 'เครื่องสี'], ans: 2 },
+          { q: 'ข้อใดจับคู่เครื่องดนตรีกับวิธีการบรรเลงได้ถูกต้อง?', opts: ['เชลโล – การเป่า', 'ฮาร์ป – การดีดสาย', 'ทรัมเป็ต – การตี', 'ทิมปานี – การสี'], ans: 1 }
+        ]
+      },
+      {
+        id: 2,
+        pillar: 'theory',
+        title: 'สัญลักษณ์ทางดนตรีพื้นฐาน',
+        subtitle: 'บรรทัด 5 เส้น กุญแจซอล กุญแจฟา และชื่อตัวโน้ต',
+        icon: '🎼',
+        lesson: {
+          summary: 'การอ่านโน้ตดนตรีสากลใช้ "บรรทัด 5 เส้น" (Staff) ซึ่งมี 5 เส้นและ 4 ช่อง โดยต้องมี "กุญแจประจำหลัก" (Clef) กำกับไว้ต้นบรรทัดเพื่อบอกระดับเสียงของโน้ต',
+          points: [
+            'กุญแจซอล (𝄞 Treble Clef) ใช้สำหรับโน้ตเสียงสูง หัวกุญแจอยู่บนเส้นที่ 2 (เสียงซอล/G)',
+            'กุญแจฟา (𝄢 Bass Clef) ใช้สำหรับโน้ตเสียงต่ำ จุดสองจุดคร่อมเส้นที่ 4 (เสียงฟา/F)',
+            'ตัวโน้ตสากล 7 เสียง: C(โด), D(เร), E(มี), F(ฟา), G(ซอล), A(ลา), B(ที)'
+          ],
+          demoAudio: [
+            { label: 'ฟังเสียง โด-เร-มี-ฟา-ซอล-ลา-ที', type: 'scale', value: 'c_major' }
+          ]
+        },
+        preTest: [
+          { q: 'บรรทัดบันทึกโน้ตดนตรีสากลมาตรฐานมีกี่เส้นและกี่ช่อง?', opts: ['4 เส้น 3 ช่อง', '5 เส้น 4 ช่อง', '5 เส้น 5 ช่อง', '6 เส้น 5 ช่อง'], ans: 1 },
+          { q: 'สัญลักษณ์ "𝄞" เรียกว่าอะไร?', opts: ['กุญแจฟา', 'กุญแจซอล', 'เครื่องหมายชาร์ป', 'เครื่องหมายย้อน'], ans: 1 },
+          { q: 'ตัวอักษร "G" แทนชื่อตัวโน้ตใดในระบบซอลฟา (โด เร มี...)?', opts: ['ฟา', 'ซอล', 'ลา', 'ที'], ans: 1 },
+          { q: 'กุญแจฟา (𝄢) นิยมใช้บันทึกเสียงของเครื่องดนตรีประเภทใด?', opts: ['เครื่องดนตรีเสียงสูงมาก เช่น ฟลูต', 'เครื่องดนตรีเสียงต่ำ เช่น เชลโล หรือมือซ้ายเปียโน', 'กลองสแนร์', 'ฉาบ'], ans: 1 }
+        ],
+        postTest: [
+          { q: 'หัวของกุญแจซอล (𝄞) วนรอบเส้นที่เท่าใดของบรรทัด 5 เส้น?', opts: ['เส้นที่ 1', 'เส้นที่ 2', 'เส้นที่ 3', 'เส้นที่ 4'], ans: 1 },
+          { q: 'สัญลักษณ์ "𝄢" มีจุดสองจุดคร่อมเส้นที่ 4 ซึ่งแทนเสียงโน้ตใด?', opts: ['โด (C)', 'เร (D)', 'ฟา (F)', 'ซอล (G)'], ans: 2 },
+          { q: 'โน้ต "A" และ "B" ตรงกับเสียงใดตามลำดับ?', opts: ['ลา และ ที', 'โด และ เร', 'มี และ ฟา', 'ซอล และ ลา'], ans: 0 },
+          { q: 'เส้นสั้นๆ ที่ขีดเพิ่มเมื่อตัวโน้ตสูงหรือต่ำเกินบรรทัด 5 เส้น เรียกว่าอะไร?', opts: ['เส้นกั้นห้อง (Bar Line)', 'เส้นน้อย (Ledger Line)', 'เส้นคู่ (Double Bar)', 'เส้นโยงเสียง (Tie)'], ans: 1 },
+          { q: 'ข้อใดเรียงลำดับชื่อโน้ตสากลจากต่ำไปสูงได้ถูกต้อง?', opts: ['C - D - E - F - G - A - B', 'A - B - C - D - E - F - G (เริ่มที่โด)', 'C - E - D - F - G - A - B', 'C - D - F - E - G - B - A'], ans: 0 }
+        ]
+      },
+      {
+        id: 3,
+        pillar: 'theory',
+        title: 'อัตราจังหวะและตัวหยุด',
+        subtitle: 'ค่าตัวโน้ต ตัวหยุด และจังหวะ 2/4, 3/4, 4/4',
+        icon: '⏱️',
+        lesson: {
+          summary: 'ความสั้น-ยาวของเสียงกำหนดด้วย "รูปตัวโน้ต" และความเงียบกำหนดด้วย "ตัวหยุด" (Rest) ส่วน "เครื่องหมายกำหนดจังหวะ" (Time Signature) จะบอกจำนวนจังหวะใน 1 ห้องเพลง',
+          points: [
+            'ตัวกลม (𝅝) = 4 จังหวะ | ตัวขาว (𝅗𝅥) = 2 จังหวะ | ตัวดำ (♩) = 1 จังหวะ | เขบ็ต 1 ชั้น (♪) = 1/2 จังหวะ',
+            'อัตราจังหวะ 2/4 = มี 2 จังหวะต่อห้อง (จังหวะมาร์ช)',
+            'อัตราจังหวะ 3/4 = มี 3 จังหวะต่อห้อง (จังหวะวอลทซ์)',
+            'อัตราจังหวะ 4/4 = มี 4 จังหวะต่อห้อง (จังหวะมาตรฐาน)'
+          ],
+          demoAudio: [
+            { label: 'ฟังจังหวะ 3/4 (วอลทซ์)', type: 'rhythm', value: '3/4' },
+            { label: 'ฟังจังหวะ 4/4 (มาตรฐาน)', type: 'rhythm', value: '4/4' }
+          ]
+        },
+        preTest: [
+          { q: 'ในอัตราจังหวะ 4/4 โน้ต "ตัวขาว" (Half Note) มีค่ากี่จังหวะ?', opts: ['1 จังหวะ', '2 จังหวะ', '3 จังหวะ', '4 จังหวะ'], ans: 1 },
+          { q: 'สัญลักษณ์ "ตัวหยุด" (Rest) ในทางดนตรีหมายถึงอะไร?', opts: ['ให้เล่นเสียงดังขึ้น', 'ให้เงียบเสียงตามระยะเวลาที่กำหนด', 'ให้เล่นซ้ำตั้งแต่ต้น', 'ให้จบเพลงทันที'], ans: 1 },
+          { q: 'ฟังจังหวะนี้ (นับเสียงเน้นสีทองเป็นจังหวะที่ 1) คืออัตราจังหวะใด?', audio: { type: 'rhythm', value: '3/4' }, opts: ['2/4', '3/4', '4/4', '6/8'], ans: 1 },
+          { q: 'โน้ตเขบ็ต 1 ชั้น (♪) จำนวน 2 ตัว รวมกันมีค่าเท่ากับโน้ตใด?', opts: ['ตัวกลม', 'ตัวขาว', 'ตัวดำ', 'เขบ็ต 2 ชั้น'], ans: 2 }
+        ],
+        postTest: [
+          { q: 'โน้ตตัวกลม (Whole Note) 1 ตัว มีค่าเท่ากับโน้ตตัวดำกี่ตัว?', opts: ['2 ตัว', '3 ตัว', '4 ตัว', '8 ตัว'], ans: 2 },
+          { q: 'ฟังเสียงจังหวะนี้แล้วระบุว่าเป็นอัตราจังหวะใด?', audio: { type: 'rhythm', value: '4/4' }, opts: ['2/4', '3/4', '4/4', '6/8'], ans: 2 },
+          { q: 'ในเครื่องหมายกำหนดจังหวะ 3/4 เลข "3" ด้านบนหมายถึงอะไร?', opts: ['ใน 1 ห้องมี 3 จังหวะ', 'โน้ตตัวดำมีค่า 3 จังหวะ', 'ต้องเล่นซ้ำ 3 รอบ', 'ใช้เครื่องดนตรี 3 ชิ้น'], ans: 0 },
+          { q: 'ถ้าใน 1 ห้องของอัตราจังหวะ 4/4 มีโน้ตตัวขาว 1 ตัว และตัวดำ 1 ตัว จะขาดอีกกี่จังหวะจึงจะครบห้อง?', opts: ['ครึ่งจังหวะ', '1 จังหวะ', '2 จังหวะ', 'ครบแล้ว'], ans: 1 },
+          { q: 'ฟังเสียงจังหวะมาร์ชนี้ คืออัตราจังหวะใด?', audio: { type: 'rhythm', value: '2/4' }, opts: ['2/4', '3/4', '4/4', '6/8'], ans: 0 }
+        ]
+      },
+      {
+        id: 4,
+        pillar: 'instruments',
+        title: 'แยกแยะเสียงเครื่องดนตรีรายชิ้น',
+        subtitle: 'ฝึกโสตทักษะ (Ear Training) ฟังเสียงแล้วทายชื่อเครื่องดนตรี',
+        icon: '🎧',
+        lesson: {
+          summary: 'เครื่องดนตรีแต่ละชิ้นมี "สีสันของเสียง" (Timbre) ที่เป็นเอกลักษณ์ แม้จะเล่นโน้ตตัวเดียวกันก็ให้เสียงต่างกัน ลองฟังเปรียบเทียบเสียงเครื่องดนตรีที่คล้ายกันก่อนเริ่มทดสอบ',
+          points: [
+            'ไวโอลิน (เสียงสูงแหลมกังวาน) ต่างจาก เชลโล (เสียงทุ้มนุ่มลึก)',
+            'ฟลูต (เสียงใสบริสุทธิ์) ต่างจาก ทรัมเป็ต (เสียงเจิดจ้าทรงพลังแบบโลหะ)',
+            'ไซโลโฟน (เสียงไม้เคาะใสสั้น) ต่างจาก ทิมปานี (เสียงกลองทุ้มกังวาน)'
+          ],
+          demoAudio: [
+            { label: 'ฟังเสียงเชลโล', type: 'instrument', value: 'cello' },
+            { label: 'ฟังเสียงคลาริเน็ต', type: 'instrument', value: 'clarinet' },
+            { label: 'ฟังเสียงไซโลโฟน', type: 'instrument', value: 'xylophone' }
+          ]
+        },
+        preTest: [
+          { q: 'ฟังเสียงนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'violin' }, opts: ['ไวโอลิน', 'ทิมปานี', 'กลองสแนร์', 'ฉาบ'], ans: 0 },
+          { q: 'ฟังเสียงนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'trumpet' }, opts: ['ฮาร์ป', 'ทรัมเป็ต', 'กีตาร์คลาสสิก', 'ไซโลโฟน'], ans: 1 },
+          { q: 'ฟังเสียงนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'xylophone' }, opts: ['เชลโล', 'เฟรนช์ฮอร์น', 'ไซโลโฟน', 'ฟลูต'], ans: 2 },
+          { q: 'ฟังเสียงนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'harp' }, opts: ['กลองสแนร์', 'ทิมปานี', 'ฮาร์ป', 'ทรัมเป็ต'], ans: 2 }
+        ],
+        postTest: [
+          { q: 'ฟังเสียงทุ้มนุ่มลึกนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'cello' }, opts: ['ไวโอลิน', 'เชลโล', 'ฟลูต', 'ไซโลโฟน'], ans: 1 },
+          { q: 'ฟังเสียงนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'clarinet' }, opts: ['คลาริเน็ต', 'ฉาบ', 'ฮาร์ป', 'ทิมปานี'], ans: 0 },
+          { q: 'ฟังเสียงกลองที่มีระดับเสียงนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'timpani' }, opts: ['กลองสแนร์', 'ทิมปานี', 'กีตาร์คลาสสิก', 'ไวโอลิน'], ans: 1 },
+          { q: 'ฟังเสียงเครื่องเป่าทองเหลืองที่นุ่มนวลนี้ คือเครื่องดนตรีใด?', audio: { type: 'instrument', value: 'frenchhorn' }, opts: ['ฟลูต', 'ไซโลโฟน', 'เฟรนช์ฮอร์น', 'ฮาร์ป'], ans: 2 },
+          { q: 'ฟังเสียงดีดสายนี้ คือเครื่องดนตรีชนิดใด?', audio: { type: 'instrument', value: 'guitar' }, opts: ['กีตาร์คลาสสิก', 'ทรัมเป็ต', 'กลองสแนร์', 'เชลโล'], ans: 0 }
+        ]
+      },
+      {
+        id: 5,
+        pillar: 'history',
+        title: 'ประวัติศาสตร์ดนตรีตะวันตกยุคต้น',
+        subtitle: 'ยุคกลาง (Medieval), เรอเนซองส์ (Renaissance) และบาโรก (Baroque)',
+        icon: '🏛️',
+        lesson: {
+          summary: 'ดนตรีตะวันตกยุคต้นเริ่มต้นจากบทสวดทางศาสนาในยุคกลาง พัฒนาสู่การประสานเสียงอันงดงามในยุคเรอเนซองส์ และก้าวสู่ความหรูหราอลังการในยุคบาโรก',
+          points: [
+            'ยุคกลาง (500–1400): บทสวดเกรกอเรียน (Gregorian Chant) แนวเสียงเดียว (Monophony)',
+            'ยุคเรอเนซองส์ (1400–1600): การประสานเสียงหลายแนว (Polyphony) ที่กลมกลืน',
+            'ยุคบาโรก (1600–1750): ฮาร์ปซิคอร์ด, อุปรากร (Opera) คีตกวีเอกคือ บาค (Bach) และ วิวัลดี (Vivaldi)'
+          ],
+          demoAudio: [
+            { label: 'ฟังแนวเพลงยุคกลาง', type: 'era', value: 'medieval' },
+            { label: 'ฟังแนวเพลงยุคบาโรก', type: 'era', value: 'baroque' }
+          ]
+        },
+        preTest: [
+          { q: 'บทสวดเกรกอเรียน (Gregorian Chant) เป็นลักษณะเด่นของดนตรียุคใด?', opts: ['ยุคกลาง (Medieval)', 'ยุคบาโรก', 'ยุคคลาสสิก', 'ยุคโรแมนติก'], ans: 0 },
+          { q: 'โยฮันน์ เซบาสเตียน บาค (J.S. Bach) เป็นคีตกวีเอกแห่งยุคใด?', opts: ['ยุคกลาง', 'ยุคเรอเนซองส์', 'ยุคบาโรก', 'ยุคสมัยใหม่'], ans: 2 },
+          { q: 'ลักษณะดนตรีแบบ "Polyphony" (การประสานเสียงหลายแนว) รุ่งเรืองมากในยุคใด?', opts: ['ยุคเรอเนซองส์', 'ยุคหิน', 'ยุคแจ๊ส', 'ยุคป๊อป'], ans: 0 },
+          { q: 'เครื่องดนตรีลิ่มนิ้วที่นิยมมากที่สุดในยุคบาโรกก่อนจะมีเปียโนคือข้อใด?', opts: ['ซินธิไซเซอร์', 'ฮาร์ปซิคอร์ด (Harpsichord)', 'กีตาร์ไฟฟ้า', 'แอคคอร์เดียน'], ans: 1 }
+        ],
+        postTest: [
+          { q: 'อันโตนิโอ วิวัลดี (Vivaldi) ผู้ประพันธ์เพลง "The Four Seasons" อยู่ในยุคใด?', opts: ['ยุคกลาง', 'ยุคเรอเนซองส์', 'ยุคบาโรก', 'ยุคโรแมนติก'], ans: 2 },
+          { q: 'ดนตรีในยุคกลางส่วนใหญ่มักบรรเลงหรือขับร้องในสถานที่ใด?', opts: ['โรงละครโอเปรา', 'โบสถ์คริสต์', 'สนามกีฬา', 'คอนเสิร์ตฮอลล์'], ans: 1 },
+          { q: 'อุปรากร (Opera) ถือกำเนิดขึ้นอย่างเป็นทางการในช่วงเริ่มต้นของยุคใด?', opts: ['ยุคกลาง', 'ยุคบาโรก', 'ยุคโรแมนติก', 'ยุคศตวรรษที่ 20'], ans: 1 },
+          { q: 'ฟังทำนองสวดแนวเดียวนี้ สะท้อนบรรยากาศของดนตรียุคใด?', audio: { type: 'era', value: 'medieval' }, opts: ['ยุคกลาง (Medieval)', 'ยุคโรแมนติก', 'ยุคศตวรรษที่ 20', 'ยุคแจ๊ส'], ans: 0 },
+          { q: 'ข้อใดเรียงลำดับยุคประวัติศาสตร์ดนตรีตะวันตกจากเก่าไปใหม่ได้ถูกต้อง?', opts: ['บาโรก → กลาง → เรอเนซองส์', 'กลาง → เรอเนซองส์ → บาโรก', 'เรอเนซองส์ → กลาง → บาโรก', 'กลาง → บาโรก → เรอเนซองส์'], ans: 1 }
+        ]
+      },
+      {
+        id: 6,
+        pillar: 'theory',
+        title: 'บันไดเสียงเมเจอร์และโครงสร้างเสียง',
+        subtitle: 'สูตร เต็ม-เต็ม-ครึ่ง-เต็ม-เต็ม-เต็ม-ครึ่ง และคีย์สำคัญ',
+        icon: '🎹',
+        lesson: {
+          summary: 'บันไดเสียงเมเจอร์ (Major Scale) ให้ความรู้สึกสดใส ร่าเริง มีโครงสร้างระยะห่างระหว่างโน้ตที่ตายตัวคือ "เต็ม – เต็ม – ครึ่ง – เต็ม – เต็ม – เต็ม – ครึ่ง" (W-W-H-W-W-W-H)',
+          points: [
+            'C Major: C D E F G A B C (ไม่มีชาร์ปหรือแฟลตเลย)',
+            'G Major: มี F# (ฟา ชาร์ป) 1 ตัว',
+            'F Major: มี Bb (ที แฟลต) 1 ตัว',
+            'ระยะครึ่งเสียง (Half Step) คือคีย์เปียโนที่อยู่ติดกันที่สุด'
+          ],
+          demoAudio: [
+            { label: 'ฟังบันไดเสียง C Major', type: 'scale', value: 'c_major' },
+            { label: 'ฟังบันไดเสียง G Major', type: 'scale', value: 'g_major' }
+          ]
+        },
+        preTest: [
+          { q: 'โครงสร้างระยะห่างของบันไดเสียงเมเจอร์ (Major Scale) คือข้อใด?', opts: ['W-W-H-W-W-W-H', 'W-H-W-W-H-W-W', 'H-W-W-W-H-W-W', 'W-W-W-W-W-W-W'], ans: 0 },
+          { q: 'บันไดเสียงเมเจอร์ใดที่ "ไม่มี" เครื่องหมายชาร์ป (#) หรือแฟลต (b) เลย?', opts: ['G Major', 'F Major', 'C Major', 'D Major'], ans: 2 },
+          { q: 'อารมณ์ความรู้สึกโดยทั่วไปของบันไดเสียงเมเจอร์เป็นอย่างไร?', opts: ['เศร้าโศก หม่นหมอง', 'สดใส ร่าเริง มั่นคง', 'น่ากลัว ลึกลับ', 'ตึงเครียด'], ans: 1 },
+          { q: 'บนแป้นเปียโน โน้ตคู่ใดที่มีระยะห่าง "ครึ่งเสียง" (ไม่มีคีย์ดำคั่น)?', opts: ['C กับ D', 'E กับ F', 'F กับ G', 'G กับ A'], ans: 1 }
+        ],
+        postTest: [
+          { q: 'บันไดเสียง G Major มีเครื่องหมายแปลงเสียงใดติดอยู่ 1 ตัว?', opts: ['F# (ฟา ชาร์ป)', 'Bb (ที แฟลต)', 'C# (โด ชาร์ป)', 'Eb (มี แฟลต)'], ans: 0 },
+          { q: 'บันไดเสียง F Major มีเครื่องหมายแปลงเสียงใดติดอยู่ 1 ตัว?', opts: ['F# (ฟา ชาร์ป)', 'Bb (ที แฟลต)', 'G# (ซอล ชาร์ป)', 'ไม่มีเลย'], ans: 1 },
+          { q: 'ในบันไดเสียงเมเจอร์ ระยะ "ครึ่งเสียง" (Half Step) จะอยู่ระหว่างโน้ตลำดับที่เท่าใด?', opts: ['ลำดับที่ 1-2 และ 5-6', 'ลำดับที่ 2-3 และ 6-7', 'ลำดับที่ 3-4 และ 7-8', 'ลำดับที่ 4-5 และ 7-8'], ans: 2 },
+          { q: 'ฟังเสียงไล่ระดับนี้ คือบันไดเสียงใด?', audio: { type: 'scale', value: 'c_major' }, opts: ['บันไดเสียงเมเจอร์ (Major)', 'บันไดเสียงโครมาติก', 'เสียงกลอง', 'เสียงไซโลโฟน'], ans: 0 },
+          { q: 'ถ้าเริ่มจากโน้ต D แล้วนับสูงขึ้นไป 1 เสียงเต็ม (Whole Step) จะตรงกับโน้ตใด?', opts: ['D#', 'E', 'F', 'C'], ans: 1 }
+        ]
+      },
+      {
+        id: 7,
+        pillar: 'history',
+        title: 'ประวัติศาสตร์ดนตรีคลาสสิก โรแมนติก และสมัยใหม่',
+        subtitle: 'จากโมซาร์ท เบโธเฟน โชแปง สู่ดนตรีศตวรรษที่ 20',
+        icon: '🎻',
+        lesson: {
+          summary: 'หลังยุคบาโรก ดนตรีตะวันตกเข้าสู่ความสมดุลในยุคคลาสสิก ตามด้วยความเข้มข้นทางอารมณ์ในยุคโรแมนติก และความหลากหลายไร้ขีดจำกัดในยุคศตวรรษที่ 20',
+          points: [
+            'ยุคคลาสสิก (1750–1820): โมซาร์ท (Mozart), ไฮเดิน (Haydn), เบโธเฟน (ยุคต้น) เน้นความชัดเจนและสมดุล',
+            'ยุคโรแมนติก (1820–1900): โชแปง (Chopin), ไชคอฟสกี (Tchaikovsky) เน้นอารมณ์ จินตนาการ และวงออร์เคสตราขนาดใหญ่',
+            'ยุคศตวรรษที่ 20–ปัจจุบัน: เดอบุสซี (Debussy), แจ๊ส, อิเล็กทรอนิกส์ และดนตรีประกอบภาพยนตร์'
+          ],
+          demoAudio: [
+            { label: 'ฟังแนวเพลงยุคคลาสสิก', type: 'era', value: 'classical' },
+            { label: 'ฟังแนวเพลงยุคโรแมนติก', type: 'era', value: 'romantic' },
+            { label: 'ฟังแนวเพลงยุคสมัยใหม่', type: 'era', value: 'modern' }
+          ]
+        },
+        preTest: [
+          { q: 'โวล์ฟกัง อะมาเดอุส โมซาร์ท (Mozart) เป็นคีตกวีเอกแห่งยุคใด?', opts: ['ยุคกลาง', 'ยุคคลาสสิก', 'ยุคโรแมนติก', 'ยุคศตวรรษที่ 20'], ans: 1 },
+          { q: 'ยุคใดที่เน้นการแสดงออกทางอารมณ์ ความรัก จินตนาการ และชาตินิยมอย่างเต็มที่?', opts: ['ยุคกลาง', 'ยุคเรอเนซองส์', 'ยุคคลาสสิก', 'ยุคโรแมนติก'], ans: 3 },
+          { q: 'เฟรเดริก โชแปง (Chopin) ได้รับสมญานามว่า "กวีแห่งเปียโน" เขาอยู่ในยุคใด?', opts: ['ยุคบาโรก', 'ยุคโรแมนติก', 'ยุคกลาง', 'ยุคเรอเนซองส์'], ans: 1 },
+          { q: 'แนวดนตรี "อิมเพรสชันนิสม์" (Impressionism) โดย โคลด เดอบุสซี เกิดขึ้นในช่วงรอยต่อสู่ยุคใด?', opts: ['ยุคศตวรรษที่ 20 (Modern)', 'ยุคกลาง', 'ยุคบาโรก', 'ยุคเรอเนซองส์'], ans: 0 }
+        ],
+        postTest: [
+          { q: 'คีตกวีท่านใดที่เป็นสะพานเชื่อมระหว่างยุคคลาสสิกและยุคโรแมนติก?', opts: ['ลุดวิก ฟาน เบโธเฟน (Beethoven)', 'บาค (Bach)', 'วิวัลดี (Vivaldi)', 'ปาเลสตรินา'], ans: 0 },
+          { q: 'ข้อใดคือลักษณะเด่นของดนตรี "ยุคคลาสสิก"?', opts: ['เน้นบทสวดในโบสถ์เท่านั้น', 'มีความสมดุล ชัดเจน ทำนองไพเราะฟังง่ายแบบ Homophony', 'ใช้ซินธิไซเซอร์เป็นหลัก', 'ไม่มีจังหวะที่แน่นอน'], ans: 1 },
+          { q: 'ปิออตร์ อิลิช ไชคอฟสกี (Tchaikovsky) ผู้แต่งบัลเลต์ Swan Lake อยู่ในยุคใด?', opts: ['ยุคบาโรก', 'ยุคคลาสสิก', 'ยุคโรแมนติก', 'ยุคเรอเนซองส์'], ans: 2 },
+          { q: 'ฟังทำนองที่ใช้บันไดเสียงแบบ Whole-tone นี้ สะท้อนถึงดนตรียุคใด?', audio: { type: 'era', value: 'modern' }, opts: ['ยุคกลาง', 'ยุคบาโรก', 'ยุคศตวรรษที่ 20 (Modern)', 'ยุคเรอเนซองส์'], ans: 2 },
+          { q: 'ในยุคโรแมนติก วงซิมโฟนีออร์เคสตรามีการเปลี่ยนแปลงอย่างไร?', opts: ['มีขนาดเล็กลงมาก', 'มีขนาดใหญ่ขึ้น เพิ่มเครื่องเป่าทองเหลืองและเครื่องกระทบมากขึ้น', 'เลิกใช้ไวโอลิน', 'ใช้เฉพาะการขับร้อง'], ans: 1 }
+        ]
+      },
+      {
+        id: 8,
+        pillar: 'theory',
+        title: 'เครื่องหมายแปลงเสียง ไดนามิก และจังหวะผสม',
+        subtitle: 'ชาร์ป แฟลต เนเชอรัล ความดังเบา (pp-ff) และจังหวะ 6/8',
+        icon: '⚡',
+        lesson: {
+          summary: 'การสื่ออารมณ์ในบทเพลงต้องอาศัยเครื่องหมายแปลงเสียง (Accidentals) เพื่อเปลี่ยนระดับเสียง และเครื่องหมายไดนามิก (Dynamics) เพื่อคุมความดัง-เบา รวมถึงอัตราจังหวะผสมอย่าง 6/8',
+          points: [
+            'ชาร์ป (♯) สูงขึ้นครึ่งเสียง | แฟลต (♭) ต่ำลงครึ่งเสียง | เนเชอรัล (♮) ยกเลิกกลับเป็นเสียงปกติ',
+            'ความดังเบา: pp (เบามาก) < p (เบา) < mf (ดังปานกลาง) < f (ดัง) < ff (ดังมาก)',
+            'Crescendo (<) ค่อยๆ ดังขึ้น | Decrescendo (>) ค่อยๆ เบาลง',
+            'อัตราจังหวะ 6/8 มี 6 จังหวะย่อย (แบ่งเป็น 2 กลุ่ม กลุ่มละ 3: 1-2-3, 4-5-6)'
+          ],
+          demoAudio: [
+            { label: 'ฟังจังหวะผสม 6/8', type: 'rhythm', value: '6/8' }
+          ]
+        },
+        preTest: [
+          { q: 'เครื่องหมาย "♯" (ชาร์ป) มีหน้าที่อย่างไร?', opts: ['ลดเสียงลงครึ่งเสียง', 'เพิ่มเสียงสูงขึ้นครึ่งเสียง', 'ยืดเสียงให้ยาวขึ้น', 'เล่นให้เบาลง'], ans: 1 },
+          { q: 'เครื่องหมายไดนามิก "f" (Forte) หมายถึงข้อใด?', opts: ['เล่นเบาๆ', 'เล่นดัง', 'เล่นช้าลง', 'เล่นเร็วขึ้น'], ans: 1 },
+          { q: 'ฟังเสียงจังหวะนี้ (1-2-3, 4-5-6) คืออัตราจังหวะใด?', audio: { type: 'rhythm', value: '6/8' }, opts: ['2/4', '3/4', '4/4', '6/8'], ans: 3 },
+          { q: 'เครื่องหมาย "♮" (เนเชอรัล) ใช้เพื่ออะไร?', opts: ['ยกเลิกชาร์ปหรือแฟลตให้กลับเป็นเสียงปกติ', 'เพิ่มเสียงขึ้น 1 เสียงเต็ม', 'ให้หยุดเล่น', 'ให้เล่นซ้ำ'], ans: 0 }
+        ],
+        postTest: [
+          { q: 'ข้อใดเรียงลำดับความดังจาก "เบาที่สุดไปดังที่สุด" ได้ถูกต้อง?', opts: ['ff → f → p → pp', 'pp → p → mf → f → ff', 'p → pp → f → mf', 'mf → p → f → pp'], ans: 1 },
+          { q: 'คำศัพท์ "Crescendo" (เครสเชนโด) หมายถึงอะไร?', opts: ['ค่อยๆ เบาลง', 'ค่อยๆ ดังขึ้น', 'ค่อยๆ ช้าลง', 'หยุดชั่วคราว'], ans: 1 },
+          { q: 'เครื่องหมาย "♭" (แฟลต) ทำให้ระดับเสียงของตัวโน้ตเปลี่ยนแปลงอย่างไร?', opts: ['ต่ำลงครึ่งเสียง', 'สูงขึ้นครึ่งเสียง', 'ต่ำลง 1 เสียงเต็ม', 'ไม่เปลี่ยนแปลง'], ans: 0 },
+          { q: 'ในอัตราจังหวะ 6/8 โน้ตชนิดใดมีค่าเท่ากับ 1 จังหวะย่อย?', opts: ['ตัวกลม', 'ตัวขาว', 'ตัวดำ', 'เขบ็ต 1 ชั้น (Eighth Note)'], ans: 3 },
+          { q: 'เครื่องหมายเฟอร์มาตา (𝄐) ที่วางอยู่เหนือตัวโน้ตสั่งให้นักดนตรีทำอย่างไร?', opts: ['เล่นให้สั้นที่สุด', 'ยืดเสียงตัวโน้ตนั้นให้นานกว่าปกติ', 'เล่นให้เบาที่สุด', 'ข้ามตัวโน้ตนั้นไป'], ans: 1 }
+        ]
+      },
+      {
+        id: 9,
+        pillar: 'theory',
+        title: 'บันไดเสียงไมเนอร์และการฟังขั้นสูง',
+        subtitle: 'แยกแยะ Major, Minor และ Pentatonic ด้วยการฟัง',
+        icon: '🌟',
+        lesson: {
+          summary: 'บันไดเสียงไมเนอร์ (Minor Scale) มีสีสันที่เศร้า ซาบซึ้ง หรือลึกลับ ต่างจากเมเจอร์ที่สดใส ส่วนเพนทาโทนิก (Pentatonic) มีเพียง 5 เสียงหลัก ฟังง่ายและเป็นเอกลักษณ์',
+          points: [
+            'A Natural Minor: A B C D E F G A (สูตร W-H-W-W-H-W-W)',
+            'ไมเนอร์คู่ขนาน (Relative Minor) ของ C Major คือ A Minor (ใช้โน้ตชุดเดียวกัน)',
+            'Pentatonic Scale มี 5 เสียง (ตัดโน้ตลำดับที่ 4 และ 7 ของเมเจอร์ออก)'
+          ],
+          demoAudio: [
+            { label: 'ฟังบันไดเสียง A Minor', type: 'scale', value: 'a_minor' },
+            { label: 'ฟังบันไดเสียง Pentatonic', type: 'scale', value: 'c_pentatonic' }
+          ]
+        },
+        preTest: [
+          { q: 'บันไดเสียงไมเนอร์ (Minor Scale) มักให้ความรู้สึกอย่างไร?', opts: ['สดใส ร่าเริง', 'เศร้า ซาบซึ้ง หรือลึกลับ', 'สนุกสนานแบบมาร์ช', 'ไม่มีอารมณ์'], ans: 1 },
+          { q: 'ฟังเสียงไล่ระดับนี้ เป็นบันไดเสียงชนิดใด?', audio: { type: 'scale', value: 'a_minor' }, opts: ['เมเจอร์ (Major)', 'ไมเนอร์ (Minor)', 'เสียงกลอง', 'เสียงฉาบ'], ans: 1 },
+          { q: 'บันไดเสียงเพนทาโทนิก (Pentatonic) ประกอบด้วยโน้ตกี่เสียงหลัก (ไม่นับเสียงซ้ำคู่ 8)?', opts: ['5 เสียง', '7 เสียง', '8 เสียง', '12 เสียง'], ans: 0 },
+          { q: 'ไมเนอร์คู่ขนาน (Relative Minor) ของบันไดเสียง C Major คือข้อใด?', opts: ['D Minor', 'E Minor', 'A Minor', 'G Minor'], ans: 2 }
+        ],
+        postTest: [
+          { q: 'ฟังเสียงไล่ระดับ 5 เสียงนี้ คือบันไดเสียงใด?', audio: { type: 'scale', value: 'c_pentatonic' }, opts: ['C Major', 'A Minor', 'C Pentatonic', 'Chromatic'], ans: 2 },
+          { q: 'โครงสร้างระยะห่างของ Natural Minor Scale คือข้อใด?', opts: ['W-W-H-W-W-W-H', 'W-H-W-W-H-W-W', 'H-H-H-H-H-H-H', 'W-W-W-H-W-W-H'], ans: 1 },
+          { q: 'ฟังเสียงนี้แล้วทายว่าเป็นบันไดเสียงใด?', audio: { type: 'scale', value: 'c_major' }, opts: ['เมเจอร์ (Major)', 'ไมเนอร์ (Minor)', 'เพนทาโทนิก (Pentatonic)', 'โฮลโทน (Whole-tone)'], ans: 0 },
+          { q: 'ในบันไดเสียง C Major Pentatonic (C-D-E-G-A) โน้ต 2 ตัวใดที่ถูกตัดออกไป?', opts: ['D และ E', 'F และ B', 'C และ G', 'A และ C'], ans: 1 },
+          { q: 'ฟังเสียงนี้แล้วทายว่าเป็นบันไดเสียงใด?', audio: { type: 'scale', value: 'a_minor' }, opts: ['เมเจอร์ (Major)', 'ไมเนอร์ (Minor)', 'เพนทาโทนิก (Pentatonic)', 'มาร์ช'], ans: 1 }
+        ]
+      },
+      {
+        id: 10,
+        pillar: 'all',
+        title: 'บททดสอบปรมาจารย์ EarHero',
+        subtitle: 'บูรณาการประวัติศาสตร์ ทฤษฎีดนตรี และการฟังขั้นสูงสุด',
+        icon: '👑',
+        lesson: {
+          summary: 'ยินดีต้อนรับสู่ด่านสุดท้าย! บททดสอบนี้จะรวมความรู้ทั้ง 3 เสาหลัก ได้แก่ ประวัติศาสตร์ดนตรีตะวันตก ทฤษฎีดนตรี และโสตทักษะการฟังเสียงเครื่องดนตรี จังหวะ และบันไดเสียง เพื่อรับตำแหน่งปรมาจารย์ EarHero',
+          points: [
+            'ทบทวนยุคดนตรี: กลาง → เรอเนซองส์ → บาโรก → คลาสสิก → โรแมนติก → สมัยใหม่',
+            'ทบทวนทฤษฎี: กุญแจเสียง, อัตราจังหวะ (2/4, 3/4, 4/4, 6/8), ไดนามิก, บันไดเสียง Major/Minor',
+            'ตั้งใจฟังเสียงตัวอย่างในข้อสอบให้ดี คุณทำได้แน่นอน!'
+          ],
+          demoAudio: [
+            { label: 'ฟังเสียงเฟรนช์ฮอร์น', type: 'instrument', value: 'frenchhorn' },
+            { label: 'ฟังจังหวะ 6/8', type: 'rhythm', value: '6/8' }
+          ]
+        },
+        preTest: [
+          { q: 'ฟังเสียงเครื่องดนตรีนี้ แล้วระบุชื่อให้ถูกต้อง', audio: { type: 'instrument', value: 'frenchhorn' }, opts: ['ฟลูต', 'เฟรนช์ฮอร์น', 'ไวโอลิน', 'ไซโลโฟน'], ans: 1 },
+          { q: 'คีตกวีคู่ใดที่อยู่ใน "ยุคคลาสสิก" ทั้งคู่?', opts: ['Bach และ Chopin', 'Mozart และ Haydn', 'Vivaldi และ Debussy', 'Tchaikovsky และ Palestrina'], ans: 1 },
+          { q: 'โน้ตตัวขาวประจุด (Dotted Half Note) มีค่าเท่ากับกี่จังหวะในอัตราจังหวะ 4/4?', opts: ['2 จังหวะ', '3 จังหวะ', '4 จังหวะ', '1.5 จังหวะ'], ans: 1 },
+          { q: 'ฟังเสียงจังหวะนี้ คืออัตราจังหวะใด?', audio: { type: 'rhythm', value: '3/4' }, opts: ['2/4', '3/4', '4/4', '6/8'], ans: 1 }
+        ],
+        postTest: [
+          { q: 'ฟังเสียงเครื่องดนตรีนี้ แล้วระบุชื่อและตระกูลให้ถูกต้อง', audio: { type: 'instrument', value: 'timpani' }, opts: ['ทิมปานี (เครื่องกระทบมีระดับเสียง)', 'กลองสแนร์ (เครื่องกระทบไม่มีระดับเสียง)', 'เชลโล (เครื่องสาย)', 'ทรัมเป็ต (เครื่องเป่า)'], ans: 0 },
+          { q: 'ฟังเสียงบันไดเสียงนี้ คือบันไดเสียงใด?', audio: { type: 'scale', value: 'c_pentatonic' }, opts: ['Major', 'Natural Minor', 'Pentatonic', 'Whole-tone'], ans: 2 },
+          { q: 'ข้อใดจับคู่ "ยุคดนตรี – คีตกวี – ลักษณะเด่น" ได้ถูกต้องที่สุด?', opts: ['ยุคบาโรก – J.S. Bach – ฮาร์ปซิคอร์ดและ Polyphony', 'ยุคกลาง – Mozart – ซิมโฟนีออร์เคสตรา', 'ยุคโรแมนติก – Vivaldi – บทสวดเกรกอเรียน', 'ยุคเรอเนซองส์ – Debussy – ดนตรีอิเล็กทรอนิกส์'], ans: 0 },
+          { q: 'ถ้าพบสัญลักษณ์ "f" ตามด้วย ">" แล้วจบด้วย "p" นักดนตรีต้องบรรเลงอย่างไร?', opts: ['เริ่มดัง แล้วค่อยๆ เบาลงจนเบา', 'เริ่มเบา แล้วค่อยๆ ดังขึ้น', 'เล่นดังตลอดทั้งท่อน', 'หยุดเล่นทันที'], ans: 0 },
+          { q: 'ฟังเสียงเครื่องดนตรีนี้ คือเครื่องดนตรีใด?', audio: { type: 'instrument', value: 'clarinet' }, opts: ['ฟลูต', 'คลาริเน็ต', 'ฮาร์ป', 'ไซโลโฟน'], ans: 1 }
+        ]
+      }
+    ];
+
+    const BADGES_DATA = [
+      { id: 'first_step', name: 'ก้าวแรกสู่นักฟัง', desc: 'ผ่านระดับที่ 1 สำเร็จ', icon: '🌱', check: (s) => s.levels[1]?.passed },
+      { id: 'ear_sharp', name: 'หูไวแยกเสียง', desc: 'ผ่านด่านแยกแยะเครื่องดนตรี (Lv.4)', icon: '🎧', check: (s) => s.levels[4]?.passed },
+      { id: 'historian', name: 'นักประวัติศาสตร์ดนตรี', desc: 'ผ่านด่านประวัติศาสตร์ทั้ง 2 ด่าน (Lv.5, 7)', icon: '🏛️', check: (s) => s.levels[5]?.passed && s.levels[7]?.passed },
+      { id: 'theorist', name: 'เซียนทฤษฎีดนตรี', desc: 'ผ่านด่านบันไดเสียงและจังหวะ (Lv.6, 8, 9)', icon: '🎼', check: (s) => s.levels[6]?.passed && s.levels[8]?.passed && s.levels[9]?.passed },
+      { id: 'gamer', name: 'แชมป์มินิเกม', desc: 'ทำคะแนนมินิเกมใดก็ได้เกิน 300 คะแนน', icon: '🎮', check: (s) => Math.max(s.highScores.detective, s.highScores.rhythm, s.highScores.scale) >= 300 },
+      { id: 'hero', name: 'ปรมาจารย์ EarHero', desc: 'พิชิตครบทั้ง 10 ระดับ!', icon: '👑', check: (s) => s.levels[10]?.passed }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const DEFAULT_STATE = {
+      xp: 0,
+      unlockedLevel: 1,
+      demoUnlockAll: false,
+      levels: {}, // { 1: { preScore: 3, preTotal: 4, postScore: 4, postTotal: 5, passed: true } }
+      highScores: { detective: 0, rhythm: 0, scale: 0 }
+    };
+
+    let appState = loadState();
+    let currentTab = 'map';
+    let currentPillar = 'history';
+    let currentTheorySub = 'symbols';
+    let currentInstFilter = 'all';
+
+    // Metronome State
+    let metroPlaying = false;
+    let metroTimeSig = '4/4';
+    let metroBPM = 100;
+    let metroCurrentBeat = 0;
+    let metroTimer = null;
+
+    // Selected Scale State
+    let selectedScaleId = 'c_major';
+
+    // Active Level Modal State
+    let activeLevelId = null;
+    let activeStep = 1; // 1: Pre-test, 2: Lesson, 3: Post-test, 4: Result
+    let quizIndex = 0;
+    let quizAnswers = [];
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('earhero_state_v1');
+        if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('earhero_state_v1', JSON.stringify(appState));
+      } catch (e) {}
+      updateHeaderStatus();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & HEADER CONTROLS
+    // =========================================================================
+    function updateHeaderStatus() {
+      const passedCount = Object.values(appState.levels).filter(l => l.passed).length;
+      const currentLv = Math.min(10, passedCount + 1);
+      const badgeCount = BADGES_DATA.filter(b => b.check(appState)).length;
+
+      document.getElementById('header-level').textContent = `Lv. ${currentLv}`;
+      document.getElementById('header-xp').textContent = `${appState.xp} XP`;
+      document.getElementById('header-badges').textContent = `🏅 ${badgeCount}/${BADGES_DATA.length}`;
+
+      const dot = document.getElementById('demo-dot');
+      if (appState.demoUnlockAll) {
+        dot.classList.remove('bg-slate-400');
+        dot.classList.add('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+      } else {
+        dot.classList.add('bg-slate-400');
+        dot.classList.remove('bg-emerald-400', 'shadow-[0_0_8px_#34d399]');
+      }
+    }
+
+    function toggleMute() {
+      SoundEngine.isMuted = !SoundEngine.isMuted;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', SoundEngine.isMuted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !SoundEngine.isMuted);
+      if (SoundEngine.isMuted) stopMetronome();
+      showToast(SoundEngine.isMuted ? 'ปิดเสียงแล้ว' : 'เปิดเสียงแล้ว');
+    }
+
+    function toggleDemoUnlock() {
+      appState.demoUnlockAll = !appState.demoUnlockAll;
+      saveState();
+      renderLevelsMap();
+      showToast(appState.demoUnlockAll ? 'เปิดโหมดผู้สอน: ปลดล็อกทุกด่านแล้ว' : 'ปิดโหมดผู้สอน: กลับสู่การไต่ระดับปกติ');
+    }
+
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function confirmResetProgress() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeResetModal();
+      renderLevelsMap();
+      renderAnalytics();
+      updateGameHighScores();
+      showToast('รีเซ็ตความคืบหน้าเรียบร้อยแล้ว');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      stopMetronome();
+      exitMiniGame(true);
+
+      ['map', 'knowledge', 'games', 'analytics'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-indigo-900', 'shadow-sm');
+          btn.classList.remove('text-indigo-200', 'hover:bg-indigo-800/60');
+        } else {
+          btn.classList.remove('bg-white', 'text-indigo-900', 'shadow-sm');
+          btn.classList.add('text-indigo-200', 'hover:bg-indigo-800/60');
+        }
+      });
+
+      if (tab === 'map') renderLevelsMap();
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'games') updateGameHighScores();
+    }
+
+    // =========================================================================
+    // 5. RENDER 10-LEVEL PROGRESSION MAP
+    // =========================================================================
+    function renderLevelsMap() {
+      const grid = document.getElementById('levels-grid');
+      const passedCount = Object.values(appState.levels).filter(l => l.passed).length;
+      document.getElementById('map-progress-text').textContent = `${passedCount} / 10 ด่าน`;
+      document.getElementById('map-progress-bar').style.width = `${(passedCount / 10) * 100}%`;
+
+      grid.innerHTML = LEVELS_DATA.map(lv => {
+        const record = appState.levels[lv.id];
+        const isPassed = record?.passed;
+        const isUnlocked = appState.demoUnlockAll || lv.id <= appState.unlockedLevel;
+
+        const prePct = record && record.preTotal ? Math.round((record.preScore / record.preTotal) * 100) : null;
+        const postPct = record && record.postTotal ? Math.round((record.postScore / record.postTotal) * 100) : null;
+
+        let badgeHtml = '';
+        if (isPassed) {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-heading font-bold">✅ ผ่านแล้ว</span>`;
+        } else if (isUnlocked) {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-heading font-bold">🔓 พร้อมเรียน</span>`;
+        } else {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-heading font-bold">🔒 ล็อกอยู่</span>`;
+        }
+
+        return `
+          <div class="bg-white rounded-3xl p-5 border-2 transition-all ${isPassed ? 'border-emerald-200 shadow-sm' : (isUnlocked ? 'border-indigo-300 shadow-md hover:shadow-lg' : 'border-slate-200 opacity-75')}">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${isPassed ? 'bg-emerald-100' : (isUnlocked ? 'bg-indigo-100' : 'bg-slate-100')}">
+                  ${lv.icon}
+                </div>
+                <div>
+                  <div class="text-xs font-heading font-bold text-indigo-600 uppercase">ระดับที่ ${lv.id}</div>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">${lv.title}</h3>
+                </div>
+              </div>
+              ${badgeHtml}
+            </div>
+            <p class="text-sm text-slate-600 mb-4">${lv.subtitle}</p>
+
+            ${(prePct !== null || postPct !== null) ? `
+              <div class="flex items-center gap-3 text-xs font-heading bg-slate-50 p-2.5 rounded-xl mb-4">
+                <span class="text-slate-600">Pre-test: <strong class="text-slate-900">${prePct !== null ? prePct + '%' : '-'}</strong></span>
+                <span class="text-slate-300">|</span>
+                <span class="text-slate-600">Post-test: <strong class="text-emerald-600">${postPct !== null ? postPct + '%' : '-'}</strong></span>
+              </div>
+            ` : ''}
+
+            <button onclick="openLevel(${lv.id})" ${!isUnlocked ? 'disabled' : ''} class="w-full py-2.5 rounded-2xl font-heading font-semibold text-sm transition ${isUnlocked ? (isPassed ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow') : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+              ${isPassed ? 'ทบทวน / ทำแบบทดสอบอีกครั้ง' : (isUnlocked ? 'เริ่มเรียนและทดสอบด่านนี้ →' : 'ผ่านด่านก่อนหน้าเพื่อปลดล็อก')}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. LEVEL WORKSPACE (Pre-test -> Lesson -> Post-test -> Result)
+    // =========================================================================
+    function openLevel(levelId) {
+      activeLevelId = levelId;
+      activeStep = 1;
+      quizIndex = 0;
+      quizAnswers = [];
+      const lv = LEVELS_DATA.find(l => l.id === levelId);
+
+      document.getElementById('modal-level-badge').textContent = `ระดับที่ ${lv.id} จาก 10`;
+      document.getElementById('modal-level-title').textContent = lv.title;
+      document.getElementById('level-modal').classList.remove('hidden');
+      renderLevelStep();
+    }
+
+    function closeLevelModal() {
+      document.getElementById('level-modal').classList.add('hidden');
+      renderLevelsMap();
+    }
+
+    function updateStepperUI() {
+      [1, 2, 3].forEach(s => {
+        const el = document.getElementById(`step-ind-${s}`);
+        const num = el.querySelector('span');
+        if (s < activeStep) {
+          el.className = 'flex items-center gap-1.5 font-bold text-emerald-600';
+          num.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs';
+          num.textContent = '✓';
+        } else if (s === activeStep) {
+          el.className = 'flex items-center gap-1.5 font-bold text-indigo-700';
+          num.className = 'w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs';
+          num.textContent = s;
+        } else {
+          el.className = 'flex items-center gap-1.5 text-slate-400';
+          num.className = 'w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs';
+          num.textContent = s;
+        }
+      });
+    }
+
+    function playQuestionAudio(type, value) {
+      if (type === 'instrument') SoundEngine.playInstrument(value);
+      else if (type === 'rhythm') SoundEngine.playRhythmPattern(value);
+      else if (type === 'era') SoundEngine.playEraMotif(value);
+      else if (type === 'scale') {
+        const sc = SCALES_DATA.find(s => s.id === value);
+        const freqs = sc.fullFreqs || sc.notes.map(n => PIANO_KEYS.find(k => k.note === n).freq);
+        SoundEngine.playScaleNotes(freqs);
+      }
+    }
+
+    function renderLevelStep() {
+      updateStepperUI();
+      const lv = LEVELS_DATA.find(l => l.id === activeLevelId);
+      const body = document.getElementById('modal-body');
+
+      // STEP 1: PRE-TEST (4 Qs) OR STEP 3: POST-TEST (5 Qs)
+      if (activeStep === 1 || activeStep === 3) {
+        const isPre = activeStep === 1;
+        const questions = isPre ? lv.preTest : lv.postTest;
+        const qObj = questions[quizIndex];
+
+        body.innerHTML = `
+          <div class="fade-in">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-heading font-bold ${isPre ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">
+                ${isPre ? 'แบบทดสอบก่อนเรียน (Pre-test)' : 'แบบทดสอบหลังเรียน (Post-test)'}
+              </span>
+              <span class="text-sm font-heading font-bold text-slate-500">ข้อที่ ${quizIndex + 1} / ${questions.length}</span>
+            </div>
+
+            <div class="w-full bg-slate-100 h-2 rounded-full mb-6 overflow-hidden">
+              <div class="bg-indigo-600 h-full transition-all" style="width: ${((quizIndex + 1) / questions.length) * 100}%"></div>
+            </div>
+
+            <h4 class="text-lg sm:text-xl font-bold text-slate-900 mb-5">${qObj.q}</h4>
+
+            ${qObj.audio ? `
+              <div class="mb-6 flex justify-center">
+                <button onclick="playQuestionAudio('${qObj.audio.type}', '${qObj.audio.value}')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-heading font-semibold shadow-lg flex items-center gap-3 transition transform active:scale-95">
+                  <span class="text-xl">🔊</span> คลิกเพื่อฟังเสียงตัวอย่าง
+                </button>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 gap-3">
+              ${qObj.opts.map((opt, idx) => `
+                <button onclick="submitQuizAnswer(${idx})" class="text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/60 font-medium text-slate-800 transition flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-heading font-bold flex items-center justify-center text-sm shrink-0">${['ก','ข','ค','ง'][idx]}</span>
+                  <span>${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+      // STEP 2: INTERACTIVE LESSON
+      else if (activeStep === 2) {
+        const preRecord = appState.levels[activeLevelId];
+        const prePct = Math.round((preRecord.preScore / preRecord.preTotal) * 100);
+        body.innerHTML = `
+          <div class="fade-in space-y-5">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-heading font-bold text-amber-800">บันทึกคะแนน Pre-test เรียบร้อยแล้ว</div>
+                <div class="text-sm text-amber-900">คุณทำได้ <strong>${preRecord.preScore} / ${preRecord.preTotal} ข้อ (${prePct}%)</strong> มาทบทวนบทเรียนก่อนทำ Post-test กัน!</div>
+              </div>
+              <span class="text-2xl">📝</span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+              <h4 class="text-lg font-bold text-indigo-900">สรุปบทเรียน: ${lv.title}</h4>
+              <p class="text-slate-700 leading-relaxed">${lv.lesson.summary}</p>
+              <ul class="space-y-2">
+                ${lv.lesson.points.map(p => `
+                  <li class="flex items-start gap-2.5 text-sm text-slate-700">
+                    <span class="text-indigo-600 font-bold mt-0.5">✦</span>
+                    <span>${p}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            ${lv.lesson.demoAudio && lv.lesson.demoAudio.length ? `
+              <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                <div class="text-xs font-heading font-bold text-indigo-800 mb-3">🎧 ทดลองฟังเสียงประกอบบทเรียน</div>
+                <div class="flex flex-wrap gap-2">
+                  ${lv.lesson.demoAudio.map(d => `
+                    <button onclick="playQuestionAudio('${d.type}', '${d.value}')" class="px-4 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 border border-indigo-200 font-heading font-semibold text-xs shadow-sm transition">
+                      🔊 ${d.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <button onclick="startPostTest()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-bold shadow-lg transition">
+              พร้อมแล้ว! เริ่มทำแบบทดสอบหลังเรียน (Post-test 5 ข้อใหม่) →
+            </button>
+          </div>
+        `;
+      }
+      // STEP 4: COMPARISON RESULT MODAL
+      else if (activeStep === 4) {
+        const rec = appState.levels[activeLevelId];
+        const prePct = Math.round((rec.preScore / rec.preTotal) * 100);
+        const postPct = Math.round((rec.postScore / rec.postTotal) * 100);
+        const delta = postPct - prePct;
+        const passed = postPct >= 60;
+
+        body.innerHTML = `
+          <div class="fade-in text-center space-y-6 py-2">
+            <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl ${passed ? 'bg-emerald-100' : 'bg-rose-100'}">
+              ${passed ? '🏆' : '💪'}
+            </div>
+            <div>
+              <h4 class="text-2xl font-extrabold ${passed ? 'text-emerald-600' : 'text-rose-600'}">
+                ${passed ? 'ยินดีด้วย! คุณผ่านระดับนี้แล้ว' : 'ยังไม่ผ่านเกณฑ์ 60% ลองใหม่อีกครั้งนะ!'}
+              </h4>
+              <p class="text-sm text-slate-600 mt-1">เปรียบเทียบผลคะแนนก่อนเรียน (Pre-test) และหลังเรียน (Post-test)</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs font-heading text-slate-500">Pre-test</div>
+                <div class="text-2xl font-extrabold text-slate-700 font-heading mt-1">${prePct}%</div>
+                <div class="text-[11px] text-slate-400">${rec.preScore}/${rec.preTotal} ข้อ</div>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+                <div class="text-xs font-heading text-indigo-600">Post-test</div>
+                <div class="text-2xl font-extrabold text-indigo-700 font-heading mt-1">${postPct}%</div>
+                <div class="text-[11px] text-indigo-400">${rec.postScore}/${rec.postTotal} ข้อ</div>
+              </div>
+              <div class="${delta >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} border rounded-2xl p-4">
+                <div class="text-xs font-heading text-slate-600">พัฒนาการ</div>
+                <div class="text-2xl font-extrabold font-heading mt-1 ${delta >= 0 ? 'text-emerald-600' : 'text-amber-600'}">${delta >= 0 ? '+' : ''}${delta}%</div>
+                <div class="text-[11px] text-slate-500">${passed ? '+100 XP' : '+20 XP'}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+              <button onclick="closeLevelModal()" class="px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-semibold">
+                กลับสู่แผนที่ 10 ระดับ
+              </button>
+              ${passed && activeLevelId < 10 ? `
+                <button onclick="openLevel(${activeLevelId + 1})" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold shadow-lg">
+                  ลุยด่านที่ ${activeLevelId + 1} ต่อเลย →
+                </button>
+              ` : (!passed ? `
+                <button onclick="startPostTest()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-semibold shadow-lg">
+                  ทำ Post-test ใหม่อีกครั้ง
+                </button>
+              ` : '')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function submitQuizAnswer(selectedIdx) {
+      const lv = LEVELS_DATA.find(l => l.id === activeLevelId);
+      const isPre = activeStep === 1;
+      const questions = isPre ? lv.preTest : lv.postTest;
+
+      quizAnswers.push(selectedIdx === questions[quizIndex].ans);
+      quizIndex++;
+
+      if (quizIndex < questions.length) {
+        renderLevelStep();
+      } else {
+        const score = quizAnswers.filter(Boolean).length;
+        if (!appState.levels[activeLevelId]) appState.levels[activeLevelId] = {};
+
+        if (isPre) {
+          appState.levels[activeLevelId].preScore = score;
+          appState.levels[activeLevelId].preTotal = questions.length;
+          saveState();
+          activeStep = 2;
+          renderLevelStep();
+        } else {
+          appState.levels[activeLevelId].postScore = score;
+          appState.levels[activeLevelId].postTotal = questions.length;
+          const passed = (score / questions.length) >= 0.6;
+          if (passed) {
+            appState.levels[activeLevelId].passed = true;
+            if (appState.unlockedLevel <= activeLevelId && activeLevelId < 10) {
+              appState.unlockedLevel = activeLevelId + 1;
+            }
+            appState.xp += 100;
+          } else {
+            appState.xp += 20;
+          }
+          saveState();
+          activeStep = 4;
+          renderLevelStep();
+        }
+      }
+    }
+
+    function startPostTest() {
+      activeStep = 3;
+      quizIndex = 0;
+      quizAnswers = [];
+      renderLevelStep();
+    }
+
+    // =========================================================================
+    // 7. KNOWLEDGE HUB RENDERING & INTERACTIONS
+    // =========================================================================
+    function switchKnowledgePillar(pillar) {
+      currentPillar = pillar;
+      stopMetronome();
+      ['history', 'theory', 'instruments'].forEach(p => {
+        document.getElementById(`pillar-${p}`).classList.toggle('hidden', p !== pillar);
+        const btn = document.getElementById(`pillar-btn-${p}`);
+        if (p === pillar) {
+          btn.className = 'pillar-btn px-5 py-2.5 rounded-2xl font-heading font-semibold text-sm transition shadow-md bg-indigo-600 text-white';
+        } else {
+          btn.className = 'pillar-btn px-5 py-2.5 rounded-2xl font-heading font-semibold text-sm transition shadow-sm bg-white text-slate-700 hover:bg-indigo-50 border border-slate-200';
+        }
+      });
+    }
+
+    function switchTheorySubtab(sub) {
+      currentTheorySub = sub;
+      stopMetronome();
+      ['symbols', 'rhythm', 'scales'].forEach(s => {
+        document.getElementById(`theory-content-${s}`).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById(`theory-sub-${s}`);
+        if (s === sub) {
+          btn.className = 'theory-sub-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition bg-white text-indigo-700 shadow-sm';
+        } else {
+          btn.className = 'theory-sub-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition text-slate-600 hover:text-slate-900';
+        }
+      });
+    }
+
+    function renderKnowledgeHub() {
+      // 1. History Timeline
+      document.getElementById('history-timeline').innerHTML = HISTORY_ERAS.map(era => `
+        <div class="bg-white rounded-3xl overflow-hidden shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <div class="bg-gradient-to-r ${era.color} p-5 text-white">
+              <div class="text-xs font-heading font-semibold opacity-80">${era.period}</div>
+              <h3 class="text-lg font-bold mt-0.5">${era.name}</h3>
+            </div>
+            <div class="p-5 space-y-3 text-sm">
+              <p class="text-slate-700 leading-relaxed">${era.desc}</p>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <div class="text-xs font-heading font-bold text-indigo-700">คีตกวีสำคัญ</div>
+                <div class="text-slate-800 font-medium">${era.composers}</div>
+              </div>
+              <div class="text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-100">
+                <strong>จุดเด่น:</strong> ${era.highlight}
+              </div>
+            </div>
+          </div>
+          <div class="p-5 pt-0">
+            <button onclick="SoundEngine.playEraMotif('${era.id}')" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-heading font-semibold text-sm transition flex items-center justify-center gap-2">
+              <span>🔊</span> ฟังตัวอย่างแนวเพลง
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // 2. Theory Symbols
+      document.getElementById('theory-content-symbols').innerHTML = THEORY_SYMBOLS.map(sym => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col items-center text-center hover:shadow-md transition">
+          <div class="w-20 h-20 rounded-2xl bg-indigo-50 flex items-center justify-center mb-3">
+            <svg class="w-16 h-16" viewBox="0 0 80 80">${sym.svg}</svg>
+          </div>
+          <h4 class="font-heading font-bold text-slate-900 text-sm mb-1.5">${sym.name}</h4>
+          <p class="text-xs text-slate-600 leading-relaxed">${sym.desc}</p>
+        </div>
+      `).join('');
+
+      // 3. Rhythm Table
+      document.getElementById('rhythm-table-body').innerHTML = RHYTHM_DATA.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-semibold text-slate-800">${r.name}</td>
+          <td class="p-3 text-center text-3xl text-indigo-700">${r.noteSym}</td>
+          <td class="p-3 text-center text-3xl text-amber-600">${r.restSym}</td>
+          <td class="p-3 text-center font-heading font-bold text-slate-700">${r.beats}</td>
+          <td class="p-3 text-center">
+            <button onclick="SoundEngine.playPiano(392, ${r.dur})" class="px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-700 font-heading text-xs font-semibold transition">🔊 ฟังความยาว</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // 4. Scales & Piano
+      renderScaleControls();
+      renderPiano();
+      setTimeSignature('4/4');
+
+      // 5. Instruments
+      filterInstruments('all');
+    }
+
+    // Metronome Logic
+    function setTimeSignature(ts) {
+      metroTimeSig = ts;
+      const descMap = {
+        '2/4': 'อัตราจังหวะ 2/4: ใน 1 ห้องมี 2 จังหวะ (หนัก-เบา) นิยมใช้ในเพลงมาร์ชและเพลงเดินแถว',
+        '3/4': 'อัตราจังหวะ 3/4: ใน 1 ห้องมี 3 จังหวะ (หนัก-เบา-เบา) นิยมใช้ในเพลงเต้นรำจังหวะวอลทซ์',
+        '4/4': 'อัตราจังหวะ 4/4: ใน 1 ห้องมี 4 จังหวะ โน้ตตัวดำเท่ากับ 1 จังหวะ นิยมมากที่สุดในเพลงสากล',
+        '6/8': 'อัตราจังหวะ 6/8: จังหวะผสม มี 6 จังหวะย่อย แบ่งเป็น 2 กลุ่ม (เน้นจังหวะที่ 1 และ 4)'
+      };
+      document.getElementById('ts-description').textContent = descMap[ts];
+
+      ['2/4', '3/4', '4/4', '6/8'].forEach(t => {
+        const id = 'ts-' + t.replace('/', '');
+        const btn = document.getElementById(id);
+        if (t === ts) {
+          btn.className = 'ts-btn px-4 py-2 rounded-xl font-heading font-bold border-2 border-indigo-600 bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'ts-btn px-4 py-2 rounded-xl font-heading font-bold border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 transition';
+        }
+      });
+
+      const beats = parseInt(ts.split('/')[0]);
+      document.getElementById('beat-lights').innerHTML = Array.from({ length: beats }, (_, i) => `
+        <div id="beat-dot-${i}" class="beat-dot w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-700 flex items-center justify-center text-white font-heading font-bold text-sm">
+          ${i + 1}
+        </div>
+      `).join('');
+
+      if (metroPlaying) {
+        stopMetronome();
+        toggleMetronome();
+      }
+    }
+
+    function updateBPM(val) {
+      metroBPM = parseInt(val);
+      document.getElementById('bpm-display').textContent = `${metroBPM} BPM`;
+      if (metroPlaying) {
+        stopMetronome();
+        toggleMetronome();
+      }
+    }
+
+    function toggleMetronome() {
+      const btn = document.getElementById('btn-metronome-toggle');
+      if (metroPlaying) {
+        stopMetronome();
+      } else {
+        metroPlaying = true;
+        metroCurrentBeat = 0;
+        btn.innerHTML = '<span>⏹️</span> หยุดจังหวะ';
+        btn.classList.replace('bg-indigo-600', 'bg-rose-600');
+        btn.classList.replace('hover:bg-indigo-700', 'hover:bg-rose-700');
+
+        const beats = parseInt(metroTimeSig.split('/')[0]);
+        const ms = metroTimeSig === '6/8' ? (60000 / metroBPM) / 1.5 : (60000 / metroBPM);
+
+        const tick = () => {
+          const isAccent = (metroCurrentBeat === 0) || (metroTimeSig === '6/8' && metroCurrentBeat === 3);
+          SoundEngine.playClick(isAccent);
+          for (let i = 0; i < beats; i++) {
+            const dot = document.getElementById(`beat-dot-${i}`);
+            if (dot) {
+              dot.classList.remove('active-accent', 'active-normal');
+              if (i === metroCurrentBeat) {
+                dot.classList.add(isAccent ? 'active-accent' : 'active-normal');
+              }
+            }
+          }
+          metroCurrentBeat = (metroCurrentBeat + 1) % beats;
+        };
+        tick();
+        metroTimer = setInterval(tick, ms);
+      }
+    }
+
+    function stopMetronome() {
+      metroPlaying = false;
+      clearInterval(metroTimer);
+      const btn = document.getElementById('btn-metronome-toggle');
+      if (btn) {
+        btn.innerHTML = '<span>▶️</span> เริ่มเล่นจังหวะ';
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+      }
+      document.querySelectorAll('.beat-dot').forEach(d => d.classList.remove('active-accent', 'active-normal'));
+    }
+
+    // Piano & Scale Logic
+    function renderScaleControls() {
+      document.getElementById('scale-selector-btns').innerHTML = SCALES_DATA.map(sc => `
+        <button onclick="selectScale('${sc.id}')" class="px-3.5 py-2 rounded-xl font-heading font-semibold text-xs sm:text-sm transition border ${sc.id === selectedScaleId ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">
+          ${sc.name}
+        </button>
+      `).join('');
+
+      const sc = SCALES_DATA.find(s => s.id === selectedScaleId);
+      document.getElementById('scale-info-box').innerHTML = `
+        <div class="font-heading font-bold text-indigo-900 mb-1">${sc.name}</div>
+        <div><strong>โครงสร้าง:</strong> ${sc.formula}</div>
+        <div><strong>อารมณ์เพลง:</strong> ${sc.mood}</div>
+      `;
+    }
+
+    function selectScale(id) {
+      selectedScaleId = id;
+      renderScaleControls();
+      renderPiano();
+    }
+
+    function renderPiano() {
+      const sc = SCALES_DATA.find(s => s.id === selectedScaleId);
+      const container = document.getElementById('interactive-piano');
+      const whites = PIANO_KEYS.filter(k => k.type === 'white');
+      const blacks = PIANO_KEYS.filter(k => k.type === 'black');
+
+      let html = whites.map(k => {
+        const inScale = sc.notes.includes(k.note);
+        return `
+          <div id="key-${k.note.replace('#','s')}" onclick="playPianoKey('${k.note}', ${k.freq})" class="piano-white ${inScale ? 'in-scale' : ''}">
+            <span class="font-heading font-bold text-xs text-slate-800">${k.th}</span>
+            <span class="text-[10px] text-slate-500">${k.note}</span>
+          </div>
+        `;
+      }).join('');
+
+      html += blacks.map(k => {
+        const inScale = sc.notes.includes(k.note);
+        return `
+          <div id="key-${k.note.replace('#','s')}" onclick="playPianoKey('${k.note}', ${k.freq})" style="left: ${k.pos}%" class="piano-black ${inScale ? 'in-scale' : ''}">
+            <span>${k.note}</span>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function playPianoKey(note, freq) {
+      SoundEngine.playPiano(freq, 0.75);
+      const el = document.getElementById(`key-${note.replace('#','s')}`);
+      if (el) {
+        el.classList.add('playing');
+        setTimeout(() => el.classList.remove('playing'), 260);
+      }
+    }
+
+    function playSelectedScale() {
+      const sc = SCALES_DATA.find(s => s.id === selectedScaleId);
+      const freqs = sc.fullFreqs || sc.notes.map(n => PIANO_KEYS.find(k => k.note === n).freq);
+      SoundEngine.playScaleNotes(freqs, (stepIdx) => {
+        document.querySelectorAll('.piano-white, .piano-black').forEach(k => k.classList.remove('playing'));
+        if (stepIdx >= 0 && sc.notes[stepIdx]) {
+          const el = document.getElementById(`key-${sc.notes[stepIdx].replace('#','s')}`);
+          if (el) el.classList.add('playing');
+        }
+      });
+    }
+
+    // Instruments Filter & Equalizer
+    function filterInstruments(family) {
+      currentInstFilter = family;
+      ['all', 'strings', 'winds', 'percussion'].forEach(f => {
+        const btn = document.getElementById(`inst-filter-${f}`);
+        if (f === family) {
+          btn.className = 'inst-filter-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition bg-indigo-600 text-white shadow';
+        } else {
+          btn.className = 'inst-filter-btn px-4 py-2 rounded-xl font-heading font-semibold text-sm transition bg-white text-slate-700 border border-slate-200 hover:bg-indigo-50';
+        }
+      });
+
+      const list = family === 'all' ? INSTRUMENTS : INSTRUMENTS.filter(i => i.family === family);
+      document.getElementById('instruments-grid').innerHTML = list.map(inst => `
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-2xl">${inst.icon}</div>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-heading font-semibold">${inst.familyTh}</span>
+            </div>
+            <h4 class="text-lg font-bold text-slate-900">${inst.name} <span class="text-sm font-normal text-slate-400">(${inst.en})</span></h4>
+            <p class="text-sm text-slate-600 mt-2 mb-4 leading-relaxed">${inst.desc}</p>
+          </div>
+          <button onclick="playInstCard('${inst.id}', this)" class="w-full py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm transition flex items-center justify-center gap-3">
+            <span>🔊 ฟังเสียงเครื่องดนตรี</span>
+            <div class="flex items-end gap-0.5 h-4 text-amber-300 eq-container">
+              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+            </div>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function playInstCard(id, btn) {
+      SoundEngine.playInstrument(id);
+      const eq = btn.querySelector('.eq-container');
+      eq.classList.add('eq-playing');
+      setTimeout(() => eq.classList.remove('eq-playing'), 1200);
+    }
+
+    // =========================================================================
+    // 8. MINI-GAMES ARENA (3 PLAYABLE GAMES)
+    // =========================================================================
+    let activeGame = null;
+    let gameRound = 0;
+    let gameScore = 0;
+    let gameCombo = 1;
+    let gameTimer = null;
+    let gameTimeLeft = 100;
+    let currentGameAnswer = null;
+    const TOTAL_GAME_ROUNDS = 8;
+
+    function updateGameHighScores() {
+      document.getElementById('hs-game1').textContent = `🏆 สถิติสูงสุด: ${appState.highScores.detective} คะแนน`;
+      document.getElementById('hs-game2').textContent = `🏆 สถิติสูงสุด: ${appState.highScores.rhythm} คะแนน`;
+      document.getElementById('hs-game3').textContent = `🏆 สถิติสูงสุด: ${appState.highScores.scale} คะแนน`;
+    }
+
+    function startMiniGame(type) {
+      activeGame = type;
+      gameRound = 0;
+      gameScore = 0;
+      gameCombo = 1;
+
+      const titles = {
+        detective: '🕵️‍♂️ นักสืบเสียงดนตรี (Ear Detective)',
+        rhythm: '⚡ นักล่าจังหวะและสัญลักษณ์',
+        scale: '🎹 หูทองคำทายบันไดเสียง'
+      };
+      document.getElementById('game-stage-title').textContent = titles[type];
+      document.getElementById('games-menu').classList.add('hidden');
+      document.getElementById('game-stage').classList.remove('hidden');
+      nextGameRound();
+    }
+
+    function exitMiniGame(silent = false) {
+      clearInterval(gameTimer);
+      activeGame = null;
+      document.getElementById('games-menu').classList.remove('hidden');
+      document.getElementById('game-stage').classList.add('hidden');
+      if (!silent) updateGameHighScores();
+    }
+
+    function nextGameRound() {
+      clearInterval(gameTimer);
+      gameRound++;
+      if (gameRound > TOTAL_GAME_ROUNDS) {
+        finishMiniGame();
+        return;
+      }
+
+      document.getElementById('game-stage-round').textContent = `รอบที่ ${gameRound} / ${TOTAL_GAME_ROUNDS}`;
+      document.getElementById('game-score').textContent = gameScore;
+      document.getElementById('game-combo').textContent = `x${gameCombo}`;
+      document.getElementById('game-feedback').classList.add('hidden');
+
+      const promptArea = document.getElementById('game-prompt-area');
+      const optionsArea = document.getElementById('game-options');
+
+      if (activeGame === 'detective') {
+        const shuffled = [...INSTRUMENTS].sort(() => Math.random() - 0.5);
+        const target = shuffled[0];
+        const choices = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
+        currentGameAnswer = target.id;
+
+        promptArea.innerHTML = `
+          <p class="text-slate-600 text-sm mb-3">ฟังเสียงนี้แล้วทายว่าเป็นเครื่องดนตรีใด?</p>
+          <button onclick="SoundEngine.playInstrument('${target.id}')" class="px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-bold shadow-lg text-base">
+            🔊 ฟังเสียงอีกครั้ง
+          </button>
+        `;
+        optionsArea.innerHTML = choices.map(c => `
+          <button onclick="answerMiniGame('${c.id}', '${target.name}')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 font-heading font-semibold text-slate-800 transition">
+            ${c.icon} ${c.name}
+          </button>
+        `).join('');
+        SoundEngine.playInstrument(target.id);
+      }
+      else if (activeGame === 'rhythm') {
+        const isAudioQ = Math.random() > 0.45;
+        if (isAudioQ) {
+          const sigs = ['2/4', '3/4', '4/4', '6/8'];
+          const target = sigs[Math.floor(Math.random() * sigs.length)];
+          currentGameAnswer = target;
+          promptArea.innerHTML = `
+            <p class="text-slate-600 text-sm mb-3">ฟังเสียงจังหวะแล้วทายว่าเป็นอัตราจังหวะใด?</p>
+            <button onclick="SoundEngine.playRhythmPattern('${target}')" class="px-7 py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-heading font-bold shadow-lg">
+              🔊 ฟังจังหวะอีกครั้ง
+            </button>
+          `;
+          optionsArea.innerHTML = sigs.map(s => `
+            <button onclick="answerMiniGame('${s}', 'อัตราจังหวะ ${target}')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50 font-heading font-bold text-lg text-slate-800 transition">
+              ${s}
+            </button>
+          `).join('');
+          SoundEngine.playRhythmPattern(target);
+        } else {
+          const pool = [
+            { sym: '𝄞', ans: 'กุญแจซอล', opts: ['กุญแจซอล', 'กุญแจฟา', 'ชาร์ป', 'เฟอร์มาตา'] },
+            { sym: '𝄢', ans: 'กุญแจฟา', opts: ['กุญแจซอล', 'กุญแจฟา', 'แฟลต', 'เนเชอรัล'] },
+            { sym: '♯', ans: 'ชาร์ป (สูงขึ้นครึ่งเสียง)', opts: ['ชาร์ป (สูงขึ้นครึ่งเสียง)', 'แฟลต (ต่ำลงครึ่งเสียง)', 'เนเชอรัล', 'ตัวหยุดตัวดำ'] },
+            { sym: '𝅝', ans: 'ตัวกลม (4 จังหวะ)', opts: ['ตัวกลม (4 จังหวะ)', 'ตัวขาว (2 จังหวะ)', 'ตัวดำ (1 จังหวะ)', 'เขบ็ต 1 ชั้น'] },
+            { sym: '♩', ans: 'ตัวดำ (1 จังหวะ)', opts: ['ตัวกลม (4 จังหวะ)', 'ตัวขาว (2 จังหวะ)', 'ตัวดำ (1 จังหวะ)', 'เขบ็ต 2 ชั้น'] }
+          ];
+          const item = pool[Math.floor(Math.random() * pool.length)];
+          currentGameAnswer = item.ans;
+          promptArea.innerHTML = `
+            <p class="text-slate-600 text-sm mb-2">สัญลักษณ์ทางดนตรีนี้คืออะไร?</p>
+            <div class="text-6xl text-indigo-700 font-bold my-2">${item.sym}</div>
+          `;
+          optionsArea.innerHTML = item.opts.sort(() => Math.random() - 0.5).map(o => `
+            <button onclick="answerMiniGame('${o}', '${item.ans}')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50 font-heading font-semibold text-slate-800 transition">
+              ${o}
+            </button>
+          `).join('');
+        }
+      }
+      else if (activeGame === 'scale') {
+        const pool = [
+          { id: 'c_major', label: 'บันไดเสียงเมเจอร์ (Major)' },
+          { id: 'a_minor', label: 'บันไดเสียงไมเนอร์ (Minor)' },
+          { id: 'c_pentatonic', label: 'บันไดเสียงเพนทาโทนิก (Pentatonic)' }
+        ];
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        currentGameAnswer = target.id;
+        promptArea.innerHTML = `
+          <p class="text-slate-600 text-sm mb-3">ตั้งใจฟังแล้วทายว่าเป็นบันไดเสียงชนิดใด?</p>
+          <button onclick="playQuestionAudio('scale', '${target.id}')" class="px-7 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold shadow-lg">
+            🎹 ฟังเสียงบันไดเสียงอีกครั้ง
+          </button>
+        `;
+        optionsArea.innerHTML = pool.map(p => `
+          <button onclick="answerMiniGame('${p.id}', '${target.label}')" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 font-heading font-semibold text-slate-800 transition">
+            ${p.label}
+          </button>
+        `).join('');
+        playQuestionAudio('scale', target.id);
+      }
+
+      // Start 10-second timer
+      gameTimeLeft = 100;
+      document.getElementById('game-timer-bar').style.width = '100%';
+      gameTimer = setInterval(() => {
+        gameTimeLeft -= 1.2;
+        document.getElementById('game-timer-bar').style.width = `${Math.max(0, gameTimeLeft)}%`;
+        if (gameTimeLeft <= 0) {
+          clearInterval(gameTimer);
+          answerMiniGame('__timeout__', 'หมดเวลา!');
+        }
+      }, 120);
+    }
+
+    function answerMiniGame(choice, correctLabel) {
+      clearInterval(gameTimer);
+      const fb = document.getElementById('game-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+      if (choice === currentGameAnswer) {
+        const pts = 50 * gameCombo;
+        gameScore += pts;
+        gameCombo++;
+        fb.classList.add('bg-emerald-100', 'text-emerald-800');
+        fb.textContent = `✅ ถูกต้อง! +${pts} คะแนน (คอมโบ x${gameCombo - 1})`;
+      } else {
+        gameCombo = 1;
+        fb.classList.add('bg-rose-100', 'text-rose-800');
+        fb.textContent = choice === '__timeout__' ? '⏰ หมดเวลา! ลุยรอบต่อไปกันเลย' : `❌ ยังไม่ถูก คำตอบที่ถูกคือ: ${correctLabel}`;
+      }
+
+      document.getElementById('game-score').textContent = gameScore;
+      document.getElementById('game-combo').textContent = `x${gameCombo}`;
+      setTimeout(nextGameRound, 1100);
+    }
+
+    function finishMiniGame() {
+      const isNewRecord = gameScore > appState.highScores[activeGame];
+      if (isNewRecord) appState.highScores[activeGame] = gameScore;
+      appState.xp += Math.round(gameScore / 10);
+      saveState();
+
+      document.getElementById('game-prompt-area').innerHTML = `
+        <div class="py-4 space-y-3">
+          <div class="text-5xl">🎉</div>
+          <h4 class="text-2xl font-extrabold text-slate-900">จบเกม! คะแนนรวม ${gameScore} คะแนน</h4>
+          ${isNewRecord ? '<div class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-heading font-bold text-xs">🏆 ทำลายสถิติสูงสุดใหม่!</div>' : ''}
+          <p class="text-sm text-slate-600">ได้รับโบนัส +${Math.round(gameScore / 10)} XP</p>
+        </div>
+      `;
+      document.getElementById('game-options').innerHTML = `
+        <button onclick="startMiniGame('${activeGame}')" class="py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold">เล่นอีกครั้ง</button>
+        <button onclick="exitMiniGame()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading font-semibold">กลับหน้าเลือกเกม</button>
+      `;
+      document.getElementById('game-feedback').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. ANALYTICS & PROGRESS DASHBOARD
+    // =========================================================================
+    function renderAnalytics() {
+      const records = Object.values(appState.levels);
+      const passedCount = records.filter(r => r.passed).length;
+
+      let preSum = 0, preCnt = 0, postSum = 0, postCnt = 0;
+      records.forEach(r => {
+        if (r.preTotal) { preSum += (r.preScore / r.preTotal) * 100; preCnt++; }
+        if (r.postTotal) { postSum += (r.postScore / r.postTotal) * 100; postCnt++; }
+      });
+
+      const preAvg = preCnt ? Math.round(preSum / preCnt) : 0;
+      const postAvg = postCnt ? Math.round(postSum / postCnt) : 0;
+      const deltaAvg = postCnt && preCnt ? (postAvg - preAvg) : 0;
+
+      document.getElementById('stat-passed').textContent = `${passedCount} / 10`;
+      document.getElementById('stat-pre-avg').textContent = `${preAvg}%`;
+      document.getElementById('stat-post-avg').textContent = `${postAvg}%`;
+      document.getElementById('stat-delta').textContent = `${deltaAvg >= 0 ? '+' : ''}${deltaAvg}%`;
+
+      // Mastery Bars across 3 Pillars
+      const pillars = [
+        { name: '🏛️ ประวัติศาสตร์ดนตรีตะวันตก (Lv. 5, 7, 10)', ids: [5, 7, 10], color: 'bg-purple-600' },
+        { name: '🎼 ทฤษฎีดนตรี (Lv. 2, 3, 6, 8, 9, 10)', ids: [2, 3, 6, 8, 9, 10], color: 'bg-indigo-600' },
+        { name: '🎻 เครื่องดนตรีและโสตทักษะ (Lv. 1, 4, 10)', ids: [1, 4, 10], color: 'bg-amber-500' }
+      ];
+      document.getElementById('mastery-bars').innerHTML = pillars.map(p => {
+        const done = p.ids.filter(id => appState.levels[id]?.passed).length;
+        const pct = Math.round((done / p.ids.length) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-sm font-heading font-semibold text-slate-700 mb-1.5">
+              <span>${p.name}</span>
+              <span>${pct}% (${done}/${p.ids.length} ด่าน)</span>
+            </div>
+            <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+              <div class="${p.color} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 10-Level Comparison Table
+      document.getElementById('analytics-table-body').innerHTML = LEVELS_DATA.map(lv => {
+        const r = appState.levels[lv.id];
+        const pre = r?.preTotal ? Math.round((r.preScore / r.preTotal) * 100) : null;
+        const post = r?.postTotal ? Math.round((r.postScore / r.postTotal) * 100) : null;
+        const diff = (pre !== null && post !== null) ? post - pre : null;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-semibold text-slate-800">Lv.${lv.id}: ${lv.title}</td>
+            <td class="p-3 font-heading">${pre !== null ? pre + '%' : '-'}</td>
+            <td class="p-3 font-heading font-bold text-indigo-700">${post !== null ? post + '%' : '-'}</td>
+            <td class="p-3 font-heading font-bold ${diff > 0 ? 'text-emerald-600' : (diff < 0 ? 'text-rose-500' : 'text-slate-400')}">
+              ${diff !== null ? (diff >= 0 ? '+' : '') + diff + '%' : '-'}
+            </td>
+            <td class="p-3">
+              ${r?.passed ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-heading font-bold">ผ่านแล้ว</span>' : '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-heading">ยังไม่ผ่าน</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Achievement Badges
+      document.getElementById('badges-grid').innerHTML = BADGES_DATA.map(b => {
+        const unlocked = b.check(appState);
+        return `
+          <div class="rounded-2xl p-4 text-center border transition ${unlocked ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-50 grayscale'}">
+            <div class="text-3xl mb-2">${b.icon}</div>
+            <div class="font-heading font-bold text-xs text-slate-900">${b.name}</div>
+            <div class="text-[11px] text-slate-500 mt-1">${b.desc}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.onload = function () {
+      updateHeaderStatus();
+      renderKnowledgeHub();
+      switchKnowledgePillar('history');
+      switchTheorySubtab('symbols');
+      switchTab('map');
+    };
+  </script>
+</body>
+</html>
